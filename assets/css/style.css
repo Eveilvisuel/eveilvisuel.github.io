@@ -143,6 +143,10 @@ html.menu-ouvert .tiroir li { opacity: 1; transform: none; }
 .hero-titre .accent { color: var(--orange); }
 @keyframes monte { from { transform: translateY(105%); } }
 .hero .kicker::before { display: none; }
+.hero .kicker, .hero .lead { text-shadow: 0 1px 14px rgba(0, 0, 0, .65); }
+@media (max-width: 699px) {
+  .hero-voile { background: linear-gradient(180deg, rgba(7, 13, 18, .55) 0%, rgba(7, 13, 18, .38) 30%, rgba(7, 13, 18, .82) 60%, var(--nuit) 100%); }
+}
 .hero .lead { max-width: 36ch; margin-bottom: 24px; color: #d6dfe6; }
 .point { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pouls 2s infinite; }
 @keyframes pouls { 0% { box-shadow: 0 0 0 0 rgba(240, 138, 28, .7); } 70% { box-shadow: 0 0 0 10px rgba(240, 138, 28, 0); } 100% { box-shadow: 0 0 0 0 rgba(240, 138, 28, 0); } }
