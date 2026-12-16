@@ -478,6 +478,41 @@ html.menu-ouvert .tiroir li { opacity: 1; transform: none; }
 @media (min-width: 700px) { .envoi-double { max-width: 460px; } }
 .note.centre { margin-top: 18px; text-align: center; }
 
+.champ input { color-scheme: dark; }
+.suite-section { margin-top: 26px; }
+.espace { margin-top: 12px; }
+
+/* Podcast « Derrière le regard » */
+.podcast-bloc { position: relative; padding-block: clamp(20px, 3vw, 40px); }
+.podcast-carte {
+  position: relative; display: grid; gap: 22px; padding: 22px 18px; overflow: hidden; isolation: isolate;
+  border-radius: 26px; border: 1px solid var(--ligne); background: linear-gradient(140deg, rgba(142, 202, 230, .16), rgba(12, 21, 28, .72) 60%);
+}
+.onde { position: absolute; inset: auto 0 0; z-index: -1; display: flex; align-items: flex-end; justify-content: center; gap: 5px; height: 70%; opacity: .22; -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+.onde i { flex: 0 0 6px; height: 30%; border-radius: 6px 6px 0 0; background: linear-gradient(var(--ciel), var(--orange)); transform-origin: bottom; animation: onde 1.6s ease-in-out infinite alternate; animation-delay: calc(var(--k) * -0.17s); }
+@keyframes onde { 0% { transform: scaleY(.25); } 50% { transform: scaleY(1.6); } 100% { transform: scaleY(.6); } }
+.podcast-texte { display: grid; gap: 12px; align-content: start; }
+.podcast-texte .titre { margin-top: 2px; }
+.podcast-texte p { max-width: 46ch; font-size: 14.5px; color: #c9d4dc; }
+.podcast-texte .slogan { font-size: clamp(17px, 2.2vw, 21px); font-weight: 750; font-style: italic; color: var(--ciel); }
+.podcast-carte .kicker::before { display: none; }
+.podcast-vignettes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.podcast-vignettes .vignette { border-radius: 12px; }
+.podcast-vignettes .lecture { width: 30px; height: 30px; left: 6px; bottom: 6px; }
+@media (min-width: 900px) {
+  .podcast-carte { grid-template-columns: 1.15fr 1fr; align-items: center; gap: 40px; padding: 36px; }
+  .onde { height: 38%; opacity: .14; }
+  .podcast-vignettes { grid-template-columns: 1fr 1fr; }
+  .podcast-vignettes .vignette:first-child { grid-column: 1 / -1; }
+}
+.missions.temps { counter-reset: none; }
+@media (min-width: 1080px) { .missions.temps { grid-template-columns: repeat(3, 1fr); } }
+.conseils { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.conseils li { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--ligne); background: var(--carte); }
+.conseils b { display: block; font-size: 14.5px; }
+.conseils p { margin-top: 3px; font-size: 13px; color: var(--doux); }
+.entree .lead b { color: var(--ciel); }
+
 /* Page Don */
 .don { padding-top: clamp(24px, 4vw, 48px); }
 .don-choix { display: grid; gap: 10px; margin-bottom: 22px; }

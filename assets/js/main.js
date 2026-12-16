@@ -90,6 +90,20 @@
       l.push("", "Pouvez-vous m’indiquer la procédure pour finaliser mon don ? Merci !");
       return l;
     },
+    podcast: (val, liste) => {
+      const l = ["Bonjour Éveil Visuel ! Je souhaite passer dans le podcast « Derrière le regard ». Voici ma demande :", "",
+        "*Demande de passage au podcast*", `• Nom et prénom : ${val("nom")}`, `• Métier ou activité : ${val("metier")}`,
+        `• Téléphone ou WhatsApp : ${val("telephone")}`];
+      if (val("email")) l.push(`• E-mail : ${val("email")}`);
+      if (val("ville")) l.push(`• Ville : ${val("ville")}`);
+      if (val("membre")) l.push(`• Membre d’Éveil Visuel : ${val("membre")}`);
+      if (liste("dispos")) l.push(`• Disponibilités : ${liste("dispos")}`);
+      if (val("date")) l.push(`• Date souhaitée : ${new Date(val("date") + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}`);
+      l.push("", "*Mon parcours en quelques mots :*", val("parcours"));
+      if (val("theme")) l.push("", `*Un thème dont j’aimerais parler :* ${val("theme")}`);
+      if (val("message")) l.push("", "*Le message que j’aimerais transmettre :*", val("message"));
+      return l;
+    },
     projet: (val, liste) => {
       const l = ["Bonjour Éveil Visuel ! Je souhaite travailler avec vous sur un projet. Voici les détails :", "",
         "*Proposition de projet*", `• Nom et prénom : ${val("nom")}`];
