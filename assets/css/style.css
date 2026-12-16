@@ -25,7 +25,7 @@ h1, h2, h3, h4, p, figure, blockquote { margin: 0; }
 :focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
 .conteneur { width: min(100% - 2 * var(--gout), var(--max)); margin-inline: auto; }
 @media (min-width: 700px) { :root { --gout: 32px; } body { font-size: 16px; } }
-@media (min-width: 1000px) { :root { --entete: 74px; } }
+@media (min-width: 1120px) { :root { --entete: 74px; } }
 
 /* Lumière d'ambiance : un seul fond continu dont la teinte change selon la partie affichée */
 .ambiance { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--nuit); }
@@ -113,7 +113,7 @@ html.menu-ouvert .tiroir li { opacity: 1; transform: none; }
 .tiroir a small { min-width: 22px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--orange); }
 .tiroir a[aria-current] { color: var(--orange); }
 .tiroir-bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 30px; }
-@media (min-width: 1000px) {
+@media (min-width: 1120px) {
   .menu { display: block; }
   .entete-cta { display: inline-flex; }
   .burger, .tiroir { display: none; }
@@ -296,7 +296,7 @@ html.menu-ouvert .tiroir li { opacity: 1; transform: none; }
 
 /* Vision : une image qui se fond dans le fond, sans bord */
 .vision-bloc { position: relative; padding-block: clamp(100px, 15vw, 190px); overflow: hidden; isolation: isolate; text-align: center; }
-.vision-image { position: absolute; inset: -18% 0; z-index: -1; -webkit-mask-image: linear-gradient(180deg, transparent 14%, #000 36%, #000 64%, transparent 86%); mask-image: linear-gradient(180deg, transparent 14%, #000 36%, #000 64%, transparent 86%); }
+.vision-image { position: absolute; inset: -18% 0; z-index: -1; -webkit-mask-image: linear-gradient(180deg, transparent 16%, #000 36%, #000 58%, transparent 78%); mask-image: linear-gradient(180deg, transparent 16%, #000 36%, #000 58%, transparent 78%); }
 .vision-image img { width: 100%; height: 100%; object-fit: cover; opacity: .36; filter: saturate(.85); }
 .vision-contenu { display: grid; justify-items: center; gap: 16px; }
 .vision-contenu .titre .bh { margin-inline: auto; }
@@ -512,6 +512,70 @@ html.menu-ouvert .tiroir li { opacity: 1; transform: none; }
 .conseils b { display: block; font-size: 14.5px; }
 .conseils p { margin-top: 3px; font-size: 13px; color: var(--doux); }
 .entree .lead b { color: var(--ciel); }
+
+.logo-podcast { width: 104px; margin-bottom: 6px; filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .6)); }
+.logo-podcast.petit { width: 64px; margin-bottom: 2px; }
+@media (min-width: 900px) { .logo-podcast { width: 132px; } .logo-podcast.petit { width: 76px; } }
+
+/* Activités sur le terrain */
+.actions-terrain { display: grid; gap: 14px; }
+@media (min-width: 700px) { .actions-terrain { grid-template-columns: 1fr 1fr; gap: 18px; } }
+@media (min-width: 1080px) { .actions-terrain { grid-template-columns: repeat(3, 1fr); } }
+.action-terrain { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; border: 1px solid var(--ligne); background: var(--carte); scroll-margin-top: 140px; }
+.action-terrain figure { position: relative; overflow: hidden; }
+.action-terrain img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .8s var(--courbe); }
+.action-terrain:hover img { transform: scale(1.05); }
+.action-terrain .etiquette { position: absolute; left: 12px; top: 12px; }
+.action-texte { display: flex; flex: 1; flex-direction: column; gap: 8px; padding: 16px 18px 18px; }
+.action-texte .date { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+.action-texte h3 { font-size: 16.5px; font-weight: 800; line-height: 1.3; }
+.action-texte p { font-size: 13.5px; color: var(--doux); }
+.action-texte .boutons { margin-top: auto; padding-top: 6px; gap: 10px 16px; }
+.live-grille { display: grid; gap: 30px; align-items: center; }
+@media (min-width: 900px) { .live-grille { grid-template-columns: 1fr 1fr; gap: 56px; } }
+.live-affiche img { width: 100%; border-radius: 20px; box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .9); }
+.parcours.live-etapes { grid-template-columns: 1fr; margin: 22px 0 24px; }
+.parcours.live-etapes li { grid-template-columns: 50px 1fr; padding-bottom: 18px; }
+.parcours.live-etapes li::before { left: 24px; right: auto; top: 50px; bottom: 0; width: 1px; height: auto; background: linear-gradient(var(--orange), transparent); }
+.parcours.live-etapes h3 { margin-top: 6px; font-size: 15.5px; }
+.casting-affiche { justify-self: center; max-width: 330px; }
+.casting-affiche img { width: 100%; border-radius: 16px; box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .9); rotate: -2deg; }
+.casting-affiche figcaption { margin-top: 14px; font-size: 12px; text-align: center; color: var(--pale); }
+.rail-courts .court { flex: 0 0 clamp(150px, 42vw, 220px); scroll-snap-align: start; }
+.vignette.verticale { aspect-ratio: 9 / 16; }
+a.vignette { color: inherit; }
+.court h3 { margin-top: 10px; font-size: 13px; font-weight: 700; line-height: 1.35; }
+.badge-tt { position: absolute; right: 8px; top: 8px; padding: 3px 8px; border-radius: 99px; background: rgba(0, 0, 0, .72); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.coulisses-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (min-width: 700px) { .coulisses-grille { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+.coulisses-grille figure { overflow: hidden; border-radius: 16px; }
+.coulisses-grille img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .8s var(--courbe); }
+.coulisses-grille figure:hover img { transform: scale(1.06); }
+.centre-boutons { justify-content: center; margin-top: 26px; }
+.adhesion .ico { width: 26px; height: 26px; }
+.terrain-bloc { position: relative; padding-block: clamp(52px, 8vw, 104px); }
+.rail-terrain { padding-bottom: 8px; }
+.terrain-carte { position: relative; flex: 0 0 clamp(170px, 46vw, 240px); aspect-ratio: 4 / 5; overflow: hidden; border-radius: 18px; scroll-snap-align: start; text-decoration: none; isolation: isolate; }
+.terrain-carte img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--courbe); }
+.terrain-carte::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 40%, rgba(7, 13, 18, .92)); }
+.terrain-carte:hover img { transform: scale(1.06); }
+.terrain-carte .etiquette { position: absolute; left: 12px; top: 12px; }
+.terrain-carte b { position: absolute; left: 14px; right: 14px; bottom: 14px; font-size: 15px; font-weight: 800; line-height: 1.3; color: #fff; }
+.hymne { display: grid; grid-template-columns: 60px 1fr; gap: 14px 18px; align-items: center; padding: 20px; border-radius: 22px; border: 1px solid var(--ligne); background: linear-gradient(120deg, rgba(142, 202, 230, .12), rgba(240, 138, 28, .1)); }
+.hymne img { width: 60px; }
+.hymne h2 { margin-top: 6px; font-size: clamp(18px, 2.4vw, 24px); font-weight: 800; line-height: 1.25; }
+.hymne p { margin-top: 4px; font-size: 14px; color: var(--doux); }
+.hymne .btn { grid-column: 1 / -1; justify-self: start; }
+.hymne .kicker::before { display: none; }
+@media (min-width: 760px) { .hymne { grid-template-columns: 86px 1fr auto; padding: 26px 30px; } .hymne img { width: 86px; } .hymne .btn { grid-column: auto; } }
+.texte-legal { max-width: 760px; }
+.texte-legal h2 { margin: 34px 0 10px; font-size: 19px; font-weight: 800; }
+.texte-legal h2:first-child { margin-top: 0; }
+.texte-legal p { margin-bottom: 12px; font-size: 15px; color: var(--doux); }
+.texte-legal b { color: var(--texte); }
+.texte-legal a, .pied-bas a { color: var(--orange); text-decoration: none; }
+.lecteur.vertical { width: min(100vw - 24px, 47vh); }
+.lecteur.vertical .cadre { aspect-ratio: 9 / 16; }
 
 /* Page Don */
 .don { padding-top: clamp(24px, 4vw, 48px); }

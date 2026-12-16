@@ -17,7 +17,7 @@
   burger.addEventListener("click", () => basculer(!racine.classList.contains("menu-ouvert")));
   tiroir.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => basculer(false)));
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") basculer(false); });
-  window.matchMedia("(min-width: 1000px)").addEventListener("change", (m) => { if (m.matches) basculer(false); });
+  window.matchMedia("(min-width: 1120px)").addEventListener("change", (m) => { if (m.matches) basculer(false); });
 
   // Vidéo d'accueil : version légère sur téléphone, rien si l'économiseur de données est actif
   const video = document.querySelector(".hero-video");
@@ -35,16 +35,21 @@
   // Lecteur YouTube : rien n'est chargé avant le clic
   const lecteur = document.getElementById("lecteur");
   const cadre = lecteur.querySelector(".cadre");
-  document.querySelectorAll("[data-video]").forEach((b) => b.addEventListener("click", () => {
+  // YouTube (format paysage) ou TikTok (format vertical), dans la même fenêtre
+  document.querySelectorAll("[data-video], [data-tiktok]").forEach((b) => b.addEventListener("click", () => {
     const iframe = document.createElement("iframe");
-    iframe.src = `https://www.youtube-nocookie.com/embed/${b.dataset.video}?autoplay=1&rel=0`;
+    const tiktok = b.dataset.tiktok;
+    iframe.src = tiktok
+      ? `https://www.tiktok.com/player/v1/${tiktok}?autoplay=1&description=1&music_info=1&rel=0`
+      : `https://www.youtube-nocookie.com/embed/${b.dataset.video}?autoplay=1&rel=0`;
     iframe.title = b.dataset.titre || "Vidéo Éveil Visuel";
     iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     iframe.allowFullscreen = true;
+    lecteur.classList.toggle("vertical", Boolean(tiktok));
     cadre.replaceChildren(iframe);
     lecteur.showModal();
   }));
-  lecteur.addEventListener("close", () => cadre.replaceChildren());
+  lecteur.addEventListener("close", () => { cadre.replaceChildren(); lecteur.classList.remove("vertical"); });
   lecteur.querySelector(".fermer").addEventListener("click", () => lecteur.close());
   lecteur.addEventListener("click", (e) => { if (e.target === lecteur) lecteur.close(); });
 
@@ -102,6 +107,13 @@
       l.push("", "*Mon parcours en quelques mots :*", val("parcours"));
       if (val("theme")) l.push("", `*Un thème dont j’aimerais parler :* ${val("theme")}`);
       if (val("message")) l.push("", "*Le message que j’aimerais transmettre :*", val("message"));
+      return l;
+    },
+    idee: (val) => {
+      const l = [`Bonjour Éveil Visuel ! J’ai une idée à vous proposer : ${val("type").toLowerCase()}.`, "", "*Mon idée :*", val("idee")];
+      if (val("public")) l.push("", `• Public visé : ${val("public")}`);
+      if (val("nom")) l.push(`• Nom : ${val("nom")}`);
+      if (val("telephone")) l.push(`• Contact : ${val("telephone")}`);
       return l;
     },
     projet: (val, liste) => {
