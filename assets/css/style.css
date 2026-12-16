@@ -102,17 +102,18 @@ html.menu-ouvert .burger span:last-child { transform: translateY(-4px) rotate(-4
 .tiroir {
   position: fixed; inset: 0; z-index: 105; display: flex; flex-direction: column; justify-content: space-between;
   padding: calc(var(--entete) + 28px) var(--gout) calc(28px + env(safe-area-inset-bottom)); overflow-y: auto;
-  background: rgba(6, 11, 15, .97); opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s;
+  background: #060b0f; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .35s;
 }
 html.menu-ouvert .tiroir { opacity: 1; visibility: visible; transition: opacity .35s; }
 html.menu-ouvert, html.menu-ouvert body { overflow: hidden; }
 .tiroir ul { list-style: none; margin: 0; padding: 0; }
 .tiroir li { opacity: 0; transform: translateY(14px); transition: opacity .45s, transform .45s var(--courbe); transition-delay: calc(var(--k) * 45ms + 60ms); }
 html.menu-ouvert .tiroir li { opacity: 1; transform: none; }
-.tiroir a { display: flex; align-items: baseline; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--ligne); font-size: 23px; font-weight: 750; letter-spacing: -.01em; text-decoration: none; }
-.tiroir a small { min-width: 22px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--orange); }
-.tiroir a[aria-current] { color: var(--orange); }
-.tiroir-bas { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 30px; }
+/* seulement les liens du menu : les boutons et les réseaux du bas gardent leur propre style */
+.tiroir nav a { display: flex; align-items: baseline; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--ligne); font-size: 23px; font-weight: 750; letter-spacing: -.01em; text-decoration: none; }
+.tiroir nav a small { min-width: 22px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--orange); }
+.tiroir nav a[aria-current] { color: var(--orange); }
+.tiroir-bas { display: flex; flex-direction: column; align-items: center; gap: 22px; margin-top: 30px; text-align: center; }
 @media (min-width: 1120px) {
   .menu { display: block; }
   .entete-cta { display: inline-flex; }
@@ -681,7 +682,8 @@ a.vignette { color: inherit; }
 .avec-lettres { background: var(--orange); }
 .initiales { font-size: 14px; font-weight: 800; letter-spacing: .02em; color: var(--encre); }
 @media (min-width: 1120px) { .compte-btn { margin-left: 0; width: 42px; height: 42px; } }
-.tiroir-bas .boutons { gap: 10px; }
+.tiroir-bas .boutons { gap: 10px; justify-content: center; }
+.tiroir-bas .reseaux { justify-content: center; }
 html:not(.connecte) .avec-compte, html.connecte .sans-compte { display: none; }
 .merci[data-copie="non"] .avec-compte { display: none; }
 .note a { color: var(--orange); }
