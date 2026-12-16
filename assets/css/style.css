@@ -631,6 +631,8 @@ a.vignette { color: inherit; }
 .pied ul a:hover { color: var(--orange); opacity: 1; }
 .partenaire { grid-column: 1 / -1; }
 .badge-blanc { display: inline-block; padding: 10px 16px; border-radius: 14px; background: #fff; }
+a.badge-blanc { transition: transform .3s var(--courbe), box-shadow .3s; }
+a.badge-blanc:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
 .badge-blanc img { width: 120px; }
 @media (min-width: 900px) { .pied-grille { grid-template-columns: 1.4fr 1fr 1fr 1fr; } .pied-marque, .partenaire { grid-column: auto; } }
 .reseaux { display: flex; gap: 10px; }
