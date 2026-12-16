@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=951b9112">
+<link rel="stylesheet" href="assets/css/style.css?v=3e9584b0">
 <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("ev-compte"))document.documentElement.classList.add("connecte")}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "NGO", "name": "Éveil Visuel", "slogan": "L’image qui transforme l’avenir", "foundingDate": "2025-08-14", "founder": {"@type": "Person", "name": "Abdoul Bassite DIPAMA"}, "email": "eveilvisuel@gmail.com", "telephone": ["+22605569966", "+22607551314"], "address": {"@type": "PostalAddress", "addressLocality": "Ouagadougou", "addressCountry": "BF"}, "sameAs": ["https://www.youtube.com/@AEveil_visuel", "https://www.facebook.com/share/1EvKwuCXQK/", "https://www.tiktok.com/@eveil_visuel"], "url": "https://eveilvisuel.com/", "logo": "https://eveilvisuel.com/apple-touch-icon.png"}</script>
 </head>
@@ -90,8 +90,22 @@
           <div class="boutons"><button class="btn btn-verre" type="button" data-copier="+22657050085">Copier le numéro</button></div>
         </article>
       </div>
-      <p class="note centre statut-don" data-statut-don role="status" hidden>Merci ! L’équipe d’Éveil Visuel est prévenue du montant de votre don.</p>
-      <p class="note centre">Rien ne vous est demandé : votre don reste anonyme. L’association est seulement prévenue du montant et du moyen choisi, jamais de votre nom ni de votre numéro. Merci pour votre soutien !</p>
+      <div class="carte-formulaire confirmer-don" data-confirmer-don tabindex="-1" hidden>
+        <p class="etape-finale">Dernière étape</p>
+        <h3>Votre don est parti ?</h3>
+        <p>Quand vous avez reçu le SMS de confirmation <span data-moyen-don>d’Orange Money</span>, prévenez-nous : c’est ainsi que l’équipe sait que votre don est bien arrivé.</p>
+        <div class="deux">
+          <div class="champ"><label for="cd-montant">Montant envoyé (FCFA) <b class="requis" aria-hidden="true">*</b></label><input id="cd-montant" type="number" inputmode="numeric" min="50" required placeholder="Ex. : 5000"></div>
+          <div class="champ"><label for="cd-ref">Référence de la transaction</label><input id="cd-ref" maxlength="40" autocomplete="off" placeholder="Facultatif, elle est dans le SMS"></div>
+        </div>
+        <p class="erreur-formulaire" data-erreur-confirmation role="alert" hidden>Indiquez le montant que vous avez envoyé.</p>
+        <div class="boutons">
+          <button class="btn btn-primaire" type="button" data-action="don-envoye">J’ai envoyé mon don</button>
+          <button class="lien" type="button" data-action="don-pas-encore">Pas encore</button>
+        </div>
+      </div>
+      <p class="note centre statut-don" data-statut-don role="status" tabindex="-1" hidden>Merci pour votre don ! L’équipe d’Éveil Visuel en est prévenue.</p>
+      <p class="note centre">Rien ne vous est demandé : votre don reste anonyme. Quand vous confirmez l’envoi, l’association reçoit seulement le montant, le moyen choisi et la référence si vous la donnez, jamais votre nom. Merci pour votre soutien !</p>
     </div>
 
     <div class="panneau" id="don-nominatif" role="tabpanel" aria-labelledby="onglet-nom" hidden>
@@ -171,7 +185,7 @@
   <div class="cadre"></div>
 </dialog>
 
-<script src="assets/js/main.js?v=929d5343" defer></script>
-<script type="module" src="assets/js/compte.js?v=de5d4851"></script>
+<script src="assets/js/main.js?v=5c4434c6" defer></script>
+<script type="module" src="assets/js/compte.js?v=66e88f68"></script>
 </body>
 </html>

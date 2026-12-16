@@ -153,12 +153,13 @@
     const somme = don.montant ? `${montantFr(don.montant)} FCFA` : "non indiqué";
     const heure = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Ouagadougou" });
     const champs = don.type === "anonyme" ? {
-      _subject: `Don anonyme : ${somme} par ${MOYENS[don.moyen]}`,
+      _subject: `Don anonyme confirmé : ${somme} par ${MOYENS[don.moyen]}`,
       "Type de don": "Anonyme",
       Moyen: `${MOYENS[don.moyen]} au ${reglagesDon.numero}`,
       Montant: somme,
+      ...(don.reference ? { "Référence de la transaction": don.reference } : {}),
       Date: heure,
-      "À vérifier": `Cette personne vient de lancer son don depuis le site. Le site ne voit pas le paiement : vérifiez qu’un SMS ${MOYENS[don.moyen]} de ${somme} est bien arrivé sur le ${reglagesDon.numero}.`,
+      "À vérifier": `La personne confirme sur le site avoir envoyé son don. Vérifiez que le SMS ${MOYENS[don.moyen]} de ${somme}${don.reference ? ` (référence ${don.reference})` : ""} est bien arrivé sur le ${reglagesDon.numero}.`,
     } : {
       _subject: `Don avec nom : ${don.nom}${don.montant ? ` (${somme})` : ""}`,
       "Type de don": "Avec nom",
@@ -178,7 +179,7 @@
     const envois = [fetch(reglagesDon.email, { method: "POST", keepalive: true, headers: { Accept: "application/json" }, body: new URLSearchParams(champs) })];
     if (reglagesDon.firestore) {
       const fields = {};
-      ["type", "moyen", "montant", "nom", "telephone", "nature", "description", "message"].forEach((k) => {
+      ["type", "moyen", "montant", "reference", "nom", "telephone", "nature", "description", "message"].forEach((k) => {
         const v = don[k];
         if (v === undefined || v === null || v === "") return;
         fields[k] = Number.isInteger(v) ? { integerValue: String(v) } : { stringValue: String(v) };
@@ -334,14 +335,40 @@
     saisieWave.addEventListener("input", majWave);
     paiementWave.querySelectorAll(".montant-rapide").forEach((b) => b.addEventListener("click", () => { saisieWave.value = b.dataset.montant; majWave(); }));
   }
-  // Don anonyme lancé (code composé ou copié, numéro Wave copié) : l'association est prévenue du montant
+  // Don anonyme : composer ou copier n'envoie rien. La dernière étape apparaît, et seul
+  // « J'ai envoyé mon don » prévient l'association (montant envoyé + référence du SMS si donnée).
+  const confirmation = document.querySelector("[data-confirmer-don]");
+  const statutDon = document.querySelector("[data-statut-don]");
   function donLance(moyen) {
+    if (!confirmation) return;
     const carte = document.querySelector(`.paiement[data-moyen="${moyen}"]`);
     const montant = entier(carte?.querySelector('input[type="number"]')?.value);
-    if (notifierDon({ type: "anonyme", moyen, montant })) {
-      const statut = document.querySelector("[data-statut-don]");
-      if (statut) statut.hidden = false;
-    }
+    confirmation.dataset.moyen = moyen;
+    confirmation.querySelector("[data-moyen-don]").textContent = moyen === "wave" ? "de Wave" : "d’Orange Money";
+    confirmation.querySelector("#cd-montant").value = montant || "";
+    confirmation.querySelector("#cd-ref").value = "";
+    confirmation.querySelector("[data-erreur-confirmation]").hidden = true;
+    statutDon.hidden = true;
+    const premiere = confirmation.hidden;
+    confirmation.hidden = false;
+    // laisser le temps d'ouvrir le clavier d'appel avant de faire défiler
+    if (premiere) setTimeout(() => confirmation.scrollIntoView({ block: "center", behavior: reduit ? "auto" : "smooth" }), 700);
+  }
+  if (confirmation) {
+    const montantEnvoye = confirmation.querySelector("#cd-montant");
+    const erreurConf = confirmation.querySelector("[data-erreur-confirmation]");
+    confirmation.querySelector('[data-action="don-envoye"]').addEventListener("click", () => {
+      const montant = entier(montantEnvoye.value);
+      if (!montant) { erreurConf.hidden = false; montantEnvoye.focus(); return; }
+      notifierDon({ type: "anonyme", moyen: confirmation.dataset.moyen || "orange", montant,
+        reference: confirmation.querySelector("#cd-ref").value.trim().slice(0, 40) });
+      confirmation.hidden = true;
+      statutDon.hidden = false;
+      statutDon.focus({ preventScroll: true });
+      statutDon.scrollIntoView({ block: "center", behavior: reduit ? "auto" : "smooth" });
+    });
+    confirmation.querySelector('[data-action="don-pas-encore"]').addEventListener("click", () => { confirmation.hidden = true; });
+    montantEnvoye.addEventListener("input", () => { erreurConf.hidden = true; });
   }
   // Boutons « Copier »
   document.querySelectorAll("[data-copier]").forEach((b) => b.addEventListener("click", async () => {

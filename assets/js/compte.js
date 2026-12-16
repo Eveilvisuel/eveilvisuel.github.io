@@ -596,8 +596,9 @@ function espaceBureau() {
       if (!anonyme && d.nom) resume.append(el("span", "", d.nom));
       resume.append(el("span", "note", [dateFr(d.cree, true), MOYENS_DON[d.moyen] || d.moyen].filter(Boolean).join(" · ")));
       const lignes = anonyme
-        ? [`Don lancé depuis le site par ${MOYENS_DON[d.moyen] || d.moyen}.`,
-          `À vérifier : un SMS ${MOYENS_DON[d.moyen] || ""} de ${d.montant ? fcfa(d.montant) : "ce montant"} doit être arrivé.`]
+        ? [`Don confirmé sur le site par la personne, envoyé par ${MOYENS_DON[d.moyen] || d.moyen}.`,
+          ...(d.reference ? [`Référence de la transaction : ${d.reference}`] : []),
+          `À vérifier : le SMS ${MOYENS_DON[d.moyen] || ""} de ${d.montant ? fcfa(d.montant) : "ce montant"} reçu par la trésorerie.`]
         : [`Nom : ${d.nom || ""}`, `Téléphone : ${d.telephone || ""}`, `Don proposé : ${NATURES_DON[d.nature] || d.nature || ""}`,
           ...(d.montant ? [`Montant envisagé : ${fcfa(d.montant)}`] : []),
           ...(d.description ? [`Description : ${d.description}`] : []),
@@ -713,9 +714,9 @@ function espaceBureau() {
   });
   zoneEspace.querySelector('[data-action="exporter-dons"]').addEventListener("click", () => {
     telecharger(`Dons Éveil Visuel ${jour()}.csv`,
-      ["Date", "Type", "Moyen", "Montant (FCFA)", "Nom", "Téléphone", "Don proposé", "Description", "Message"],
+      ["Date", "Type", "Moyen", "Montant (FCFA)", "Référence", "Nom", "Téléphone", "Don proposé", "Description", "Message"],
       donsFiltres().map((d) => [cellule(dateFr(d.cree, true)), cellule(d.type === "anonyme" ? "Anonyme" : "Avec nom"),
-        cellule(MOYENS_DON[d.moyen] || d.moyen), cellule(d.montant || ""), cellule(d.nom), celluleTel(d.telephone),
+        cellule(MOYENS_DON[d.moyen] || d.moyen), cellule(d.montant || ""), cellule(d.reference), cellule(d.nom), celluleTel(d.telephone),
         cellule(NATURES_DON[d.nature] || d.nature), cellule(d.description), cellule(d.message)]));
   });
 

@@ -804,3 +804,8 @@ button.lien { padding: 0; border: 0; background: none; font-family: inherit; cur
 .titulaire { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(240, 138, 28, .45); background: rgba(240, 138, 28, .08); font-size: 13.5px; line-height: 1.5; }
 .titulaire .ico, .titulaire svg { flex: none; width: 18px; height: 18px; margin-top: 2px; color: var(--orange); }
 .titulaire b { color: var(--orange); }
+.confirmer-don { margin-top: 18px; border-color: rgba(240, 138, 28, .55); }
+.confirmer-don h3 { margin: 4px 0 8px; font-size: 22px; }
+.confirmer-don > p { color: var(--doux); margin-bottom: 16px; }
+.etape-finale { font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--orange); }
+.confirmer-don .boutons { margin-top: 14px; }
