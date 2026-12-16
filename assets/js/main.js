@@ -65,6 +65,165 @@
     [wa, mail].forEach((a) => a.addEventListener("click", () => setTimeout(() => choix.close(), 150)));
   }
 
+  // Formulaires (inscription, don, projet) : les réponses sont mises en forme puis envoyées
+  // par WhatsApp ou par e-mail. Rien n'est enregistré sur le site.
+  const montantFr = (n) => Number(n).toLocaleString("fr-FR").replace(/ | | /g, " ");
+  const redacteurs = {
+    inscription: (val, liste) => {
+      const l = [`Bonjour Éveil Visuel ! Je suis intéressé(e) et je souhaite ${val("souhait")}. Voici mon formulaire :`, "",
+        "*Formulaire d’inscription*", `• Nom et prénom : ${val("nom")}`, `• Âge : ${val("age")} ans`,
+        `• Ville et quartier : ${val("ville")}`, `• Numéro WhatsApp : ${val("telephone")}`];
+      if (val("occupation")) l.push(`• Occupation : ${val("occupation")}`);
+      if (val("experience")) l.push(`• Expérience devant la caméra : ${val("experience")}`);
+      if (liste("interets")) l.push(`• Ce qui m’intéresse : ${liste("interets")}`);
+      if (liste("dispos")) l.push(`• Disponibilités : ${liste("dispos")}`);
+      if (val("pourquoi")) l.push("", "*Pourquoi je veux vous rejoindre :*", val("pourquoi"));
+      return l;
+    },
+    don: (val) => {
+      const l = ["Bonjour Éveil Visuel ! Je souhaite faire un don à l’association. Voici mes informations :", "",
+        "*Proposition de don*", `• Nom et prénom : ${val("nom")}`, `• Téléphone ou WhatsApp : ${val("telephone")}`,
+        `• Je souhaite donner : ${val("type").toLowerCase() === "argent" ? "de l’argent" : val("type").toLowerCase() === "matériel" ? "du matériel" : "autre chose"}`];
+      if (val("type") === "Argent" && val("montant")) l.push(`• Montant envisagé : ${montantFr(val("montant"))} FCFA`);
+      if (val("type") !== "Argent" && val("description")) l.push(`• Description : ${val("description")}`);
+      if (val("message")) l.push("", "*Mon message :*", val("message"));
+      l.push("", "Pouvez-vous m’indiquer la procédure pour finaliser mon don ? Merci !");
+      return l;
+    },
+    projet: (val, liste) => {
+      const l = ["Bonjour Éveil Visuel ! Je souhaite travailler avec vous sur un projet. Voici les détails :", "",
+        "*Proposition de projet*", `• Nom et prénom : ${val("nom")}`];
+      if (val("structure")) l.push(`• Structure : ${val("structure")}`);
+      l.push(`• Profil : ${val("profil")}`, `• Téléphone ou WhatsApp : ${val("telephone")}`);
+      if (val("email")) l.push(`• E-mail : ${val("email")}`);
+      l.push(`• Type de projet : ${liste("types")}`);
+      if (val("theme")) l.push(`• Thème : ${val("theme")}`);
+      if (val("delai")) l.push(`• Délai souhaité : ${val("delai")}`);
+      l.push("", "*Le projet :*", val("description"));
+      return l;
+    },
+  };
+  const tactile = window.matchMedia("(pointer: coarse)").matches;
+  document.querySelectorAll("form.formulaire-wa").forEach((formulaire) => {
+    const merci = formulaire.closest(".carte-formulaire").querySelector(".merci");
+    const erreur = formulaire.querySelector(".erreur-formulaire");
+    // Champs qui n'apparaissent que pour certains choix (ex. : montant si « Argent »)
+    const conditionnels = [...formulaire.querySelectorAll("[data-si]")];
+    const majConditions = () => {
+      const d = new FormData(formulaire);
+      conditionnels.forEach((c) => { c.hidden = !c.dataset.si.split("|").includes(d.get(c.dataset.siChamp) || ""); });
+    };
+    // Groupes de cases à cocher dont au moins une est obligatoire
+    const groupes = [...formulaire.querySelectorAll("[data-groupe-requis]")];
+    const majGroupes = () => groupes.forEach((g) => {
+      const cases = g.querySelectorAll("input");
+      cases[0].setCustomValidity([...cases].some((c) => c.checked) ? "" : "Choisissez au moins une option.");
+    });
+    formulaire.addEventListener("change", () => { majConditions(); majGroupes(); });
+    // Le message d'erreur disparaît dès que tout est rempli
+    formulaire.addEventListener("input", () => { if (!erreur.hidden && formulaire.checkValidity()) erreur.hidden = true; });
+    formulaire.addEventListener("change", () => { if (!erreur.hidden && formulaire.checkValidity()) erreur.hidden = true; });
+    majConditions(); majGroupes();
+
+    formulaire.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      majGroupes();
+      formulaire.classList.add("verifie");
+      if (!formulaire.checkValidity()) {
+        erreur.hidden = false;
+        const premier = formulaire.querySelector(":invalid");
+        if (premier) { premier.focus({ preventScroll: true }); premier.scrollIntoView({ block: "center", behavior: "smooth" }); }
+        return;
+      }
+      erreur.hidden = true;
+      const d = new FormData(formulaire);
+      const val = (n) => (d.get(n) || "").toString().trim();
+      const liste = (n) => d.getAll(n).join(", ");
+      const message = [...redacteurs[formulaire.dataset.type](val, liste), "", "Envoyé depuis le site d’Éveil Visuel."].join("\n");
+      const wa = `https://wa.me/${formulaire.dataset.whatsapp}?text=${encodeURIComponent(message)}`;
+      const mail = `mailto:${formulaire.dataset.email}?subject=${encodeURIComponent(formulaire.dataset.sujet)}&body=${encodeURIComponent(message.replace(/\*/g, ""))}`;
+      const parMail = ev.submitter && ev.submitter.value === "email";
+
+      merci.dataset.canal = parMail ? "email" : "whatsapp";
+      merci.querySelector(".merci-texte").textContent = parMail
+        ? "Votre messagerie s’est ouverte avec votre message déjà écrit. Appuyez sur Envoyer, et joignez vos documents si vous en avez."
+        : "WhatsApp s’est ouvert avec votre message déjà écrit. Appuyez sur Envoyer pour nous le faire parvenir.";
+      const principal = merci.querySelector('[data-lien="principal"]');
+      const autre = merci.querySelector('[data-lien="autre"]');
+      principal.href = parMail ? mail : wa;
+      principal.textContent = parMail ? "Rouvrir l’e-mail" : "Rouvrir WhatsApp";
+      autre.href = parMail ? wa : mail;
+      autre.textContent = parMail ? "Envoyer plutôt sur WhatsApp" : "Envoyer plutôt par e-mail";
+      [principal, autre].forEach((a) => { if (a.href.startsWith("https:")) a.target = "_blank"; else a.removeAttribute("target"); });
+
+      formulaire.hidden = true;
+      merci.hidden = false;
+      merci.focus({ preventScroll: true });
+      merci.scrollIntoView({ block: "center" });
+      // E-mail : la messagerie s'ouvre. WhatsApp : l'application sur téléphone, WhatsApp Web sur ordinateur.
+      if (parMail || tactile) setTimeout(() => { window.location.href = parMail ? mail : wa; }, 250);
+      else if (!window.open(wa, "_blank")) window.location.href = wa;
+    });
+    merci.querySelector(".modifier").addEventListener("click", () => {
+      merci.hidden = true;
+      formulaire.hidden = false;
+      formulaire.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+  });
+  // Inscription : le bouton cliqué (membre, acteur) coche déjà le bon choix
+  const souhaits = document.querySelectorAll('#inscription [name="souhait"]');
+  const pour = { membre: 0, acteur: 1, lesdeux: 2 }[new URLSearchParams(location.search).get("pour")];
+  if (souhaits.length && pour !== undefined) souhaits[pour].checked = true;
+
+  // Page Don : don anonyme ou avec son nom
+  const onglets = [...document.querySelectorAll(".don-option")];
+  onglets.forEach((o) => o.addEventListener("click", () => {
+    onglets.forEach((x) => {
+      x.setAttribute("aria-selected", String(x === o));
+      document.getElementById(x.getAttribute("aria-controls")).hidden = x !== o;
+    });
+  }));
+  // Orange Money : le code se complète avec le montant saisi
+  const paiement = document.querySelector(".paiement[data-code]");
+  if (paiement) {
+    const saisie = paiement.querySelector("#montant-om");
+    const sortieCode = paiement.querySelector(".code-ussd");
+    const composer = paiement.querySelector("#composer");
+    const code = (m) => paiement.dataset.code.replace("{numero}", paiement.dataset.numero).replace("{montant}", m);
+    const maj = () => {
+      const m = Math.round(Number(saisie.value) || 0);
+      paiement.querySelectorAll(".montant-rapide").forEach((b) => b.classList.toggle("actif", Number(b.dataset.montant) === m));
+      if (m > 0) {
+        sortieCode.textContent = code(m);
+        composer.href = `tel:${encodeURIComponent(code(m))}`;
+        composer.classList.remove("inactif");
+        composer.removeAttribute("aria-disabled");
+      } else {
+        sortieCode.innerHTML = code("<i>montant</i>");
+        composer.href = "tel:";
+        composer.classList.add("inactif");
+        composer.setAttribute("aria-disabled", "true");
+      }
+    };
+    saisie.addEventListener("input", maj);
+    paiement.querySelectorAll(".montant-rapide").forEach((b) => b.addEventListener("click", () => { saisie.value = b.dataset.montant; maj(); }));
+    composer.addEventListener("click", (ev) => { if (composer.classList.contains("inactif")) { ev.preventDefault(); saisie.focus(); } });
+    maj();
+  }
+  // Boutons « Copier »
+  document.querySelectorAll("[data-copier]").forEach((b) => b.addEventListener("click", async () => {
+    let texte = b.dataset.copier;
+    if (texte === "code") {
+      const s = document.querySelector(".code-ussd");
+      if (s.querySelector("i")) { document.getElementById("montant-om").focus(); return; }
+      texte = s.textContent.trim();
+    }
+    const libelle = b.textContent;
+    try { await navigator.clipboard.writeText(texte); b.textContent = "Copié ✓"; }
+    catch { b.textContent = texte; }
+    setTimeout(() => { b.textContent = libelle; }, 2200);
+  }));
+
   // Rails de films : flèches et glisser à la souris
   document.querySelectorAll(".rail-fleches").forEach((f) => {
     const rail = document.getElementById(f.dataset.rail);
