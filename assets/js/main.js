@@ -129,6 +129,73 @@
       return l;
     },
   };
+  // Dons : chaque don lancé depuis le site prévient l'association, par e-mail (FormSubmit) et dans
+  // l'espace bureau (Firestore). Don anonyme : seulement le montant, le moyen et l'heure.
+  // Le site ne voit pas le paiement lui-même : l'avis dit qu'un don a été lancé, le SMS le confirme.
+  const zoneDon = document.querySelector("[data-notif]");
+  const reglagesDon = zoneDon ? JSON.parse(zoneDon.dataset.notif) : null;
+  const MOYENS = { orange: "Orange Money", wave: "Wave", whatsapp: "WhatsApp", email: "e-mail" };
+  const NATURES = { Argent: "De l’argent", Matériel: "Du matériel", Autre: "Autre chose" };
+  const entier = (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 100000000 ? n : null; };
+  const idAleatoire = () => Array.from(crypto.getRandomValues(new Uint8Array(20)),
+    (o) => "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[o % 62]).join("");
+  function notifierDon(don) {
+    if (!reglagesDon) return null;
+    if (don.type === "anonyme") {
+      // le même don n'est signalé qu'une fois (on peut copier le code puis le composer)
+      const cle = `ev-don-${don.moyen}-${don.montant || 0}`;
+      try {
+        const avant = Number(sessionStorage.getItem(cle));
+        if (avant && Date.now() - avant < 30 * 60e3) return null;
+        sessionStorage.setItem(cle, String(Date.now()));
+      } catch { /* navigation privée : au pire, un avis en double */ }
+    }
+    const somme = don.montant ? `${montantFr(don.montant)} FCFA` : "non indiqué";
+    const heure = new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "short", timeZone: "Africa/Ouagadougou" });
+    const champs = don.type === "anonyme" ? {
+      _subject: `Don anonyme : ${somme} par ${MOYENS[don.moyen]}`,
+      "Type de don": "Anonyme",
+      Moyen: `${MOYENS[don.moyen]} au ${reglagesDon.numero}`,
+      Montant: somme,
+      Date: heure,
+      "À vérifier": `Cette personne vient de lancer son don depuis le site. Le site ne voit pas le paiement : vérifiez qu’un SMS ${MOYENS[don.moyen]} de ${somme} est bien arrivé sur le ${reglagesDon.numero}.`,
+    } : {
+      _subject: `Don avec nom : ${don.nom}${don.montant ? ` (${somme})` : ""}`,
+      "Type de don": "Avec nom",
+      Nom: don.nom,
+      Téléphone: don.telephone,
+      "Don proposé": NATURES[don.nature] || don.nature,
+      ...(don.nature === "Argent" ? { "Montant envisagé": somme } : {}),
+      ...(don.description ? { Description: don.description } : {}),
+      ...(don.message ? { Message: don.message } : {}),
+      "Envoyé par": don.moyen === "email" ? "E-mail" : "WhatsApp",
+      Date: heure,
+      "À faire": "Répondre à cette personne avec la procédure pour finaliser son don.",
+    };
+    champs._template = "table";
+    champs._captcha = "false";
+    // formulaire simple (pas de pré-vérification CORS) : l'avis part même si la page s'en va
+    const envois = [fetch(reglagesDon.email, { method: "POST", keepalive: true, headers: { Accept: "application/json" }, body: new URLSearchParams(champs) })];
+    if (reglagesDon.firestore) {
+      const fields = {};
+      ["type", "moyen", "montant", "nom", "telephone", "nature", "description", "message"].forEach((k) => {
+        const v = don[k];
+        if (v === undefined || v === null || v === "") return;
+        fields[k] = Number.isInteger(v) ? { integerValue: String(v) } : { stringValue: String(v) };
+      });
+      envois.push(fetch(reglagesDon.firestore, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ writes: [{
+          update: { name: `${reglagesDon.base}/dons/${idAleatoire()}`, fields },
+          currentDocument: { exists: false },
+          updateTransforms: [{ fieldPath: "cree", setToServerValue: "REQUEST_TIME" }],
+        }] }),
+      }));
+    }
+    return Promise.allSettled(envois);
+  }
+
   const tactile = window.matchMedia("(pointer: coarse)").matches;
   document.querySelectorAll("form.formulaire-wa").forEach((formulaire) => {
     const merci = formulaire.closest(".carte-formulaire").querySelector(".merci");
@@ -188,17 +255,24 @@
         ? window.evCompte.enregistrer({ type: formulaire.dataset.type, canal: parMail ? "email" : "whatsapp", message }).catch(() => {})
         : null;
       merci.dataset.copie = copie ? "oui" : "non";
+      // Don avec nom : l'association est prévenue tout de suite, même si le message n'est jamais envoyé
+      const avis = formulaire.dataset.type === "don" ? notifierDon({
+        type: "nominatif", moyen: parMail ? "email" : "whatsapp", nom: val("nom"), telephone: val("telephone"),
+        nature: val("type"), montant: val("type") === "Argent" ? entier(val("montant")) : null,
+        description: val("type") !== "Argent" ? val("description") : "", message: val("message"),
+      }) : null;
+      const attente = [copie, avis].filter(Boolean);
 
       formulaire.hidden = true;
       merci.hidden = false;
       merci.focus({ preventScroll: true });
       merci.scrollIntoView({ block: "center" });
       // E-mail : la messagerie s'ouvre. WhatsApp : l'application sur téléphone, WhatsApp Web sur ordinateur.
-      // Si une copie s'enregistre, on lui laisse jusqu'à 3 secondes avant de quitter la page.
+      // Si une copie ou un avis de don part, on lui laisse jusqu'à 3 secondes avant de quitter la page.
       if (parMail || tactile) {
         const partir = () => { window.location.href = parMail ? mail : wa; };
         const delai = (ms) => new Promise((r) => setTimeout(r, ms));
-        if (copie) Promise.all([delai(250), Promise.race([copie, delai(3000)])]).then(partir);
+        if (attente.length) Promise.all([delai(250), Promise.race([Promise.all(attente), delai(3000)])]).then(partir);
         else setTimeout(partir, 250);
       } else if (!window.open(wa, "_blank")) window.location.href = wa;
     });
@@ -245,8 +319,29 @@
     };
     saisie.addEventListener("input", maj);
     paiement.querySelectorAll(".montant-rapide").forEach((b) => b.addEventListener("click", () => { saisie.value = b.dataset.montant; maj(); }));
-    composer.addEventListener("click", (ev) => { if (composer.classList.contains("inactif")) { ev.preventDefault(); saisie.focus(); } });
+    composer.addEventListener("click", (ev) => {
+      if (composer.classList.contains("inactif")) { ev.preventDefault(); saisie.focus(); return; }
+      donLance("orange");
+    });
     maj();
+  }
+  // Wave : les montants rapides remplissent le champ de la carte
+  const paiementWave = document.querySelector('.paiement[data-moyen="wave"]');
+  if (paiementWave) {
+    const saisieWave = paiementWave.querySelector("input");
+    const majWave = () => paiementWave.querySelectorAll(".montant-rapide")
+      .forEach((b) => b.classList.toggle("actif", Number(b.dataset.montant) === Math.round(Number(saisieWave.value) || 0)));
+    saisieWave.addEventListener("input", majWave);
+    paiementWave.querySelectorAll(".montant-rapide").forEach((b) => b.addEventListener("click", () => { saisieWave.value = b.dataset.montant; majWave(); }));
+  }
+  // Don anonyme lancé (code composé ou copié, numéro Wave copié) : l'association est prévenue du montant
+  function donLance(moyen) {
+    const carte = document.querySelector(`.paiement[data-moyen="${moyen}"]`);
+    const montant = entier(carte?.querySelector('input[type="number"]')?.value);
+    if (notifierDon({ type: "anonyme", moyen, montant })) {
+      const statut = document.querySelector("[data-statut-don]");
+      if (statut) statut.hidden = false;
+    }
   }
   // Boutons « Copier »
   document.querySelectorAll("[data-copier]").forEach((b) => b.addEventListener("click", async () => {
@@ -260,6 +355,8 @@
     try { await navigator.clipboard.writeText(texte); b.textContent = "Copié ✓"; }
     catch { b.textContent = texte; }
     setTimeout(() => { b.textContent = libelle; }, 2200);
+    const moyen = b.closest(".paiement")?.dataset.moyen;
+    if (moyen) donLance(moyen);
   }));
 
   // Rails de films : flèches et glisser à la souris

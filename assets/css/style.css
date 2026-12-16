@@ -796,3 +796,8 @@ button.lien { padding: 0; border: 0; background: none; font-family: inherit; cur
   .js .reveal { opacity: 1; transform: none; }
   .mots span { opacity: 1; }
 }
+
+/* Dons : avis envoyé à l'association, totaux dans l'espace bureau */
+.statut-don { color: var(--orange); font-weight: 700; }
+.chiffres-dons b { font-size: clamp(17px, 2.4vw, 24px); white-space: nowrap; }
+@media (max-width: 420px) { .onglets button { padding: 0 12px; font-size: 13px; } }   /* les 4 onglets du bureau tiennent sur un téléphone */

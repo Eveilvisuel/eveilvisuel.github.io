@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=d93a03c8">
+<link rel="stylesheet" href="assets/css/style.css?v=e212c352">
 <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("ev-compte"))document.documentElement.classList.add("connecte")}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "NGO", "name": "Éveil Visuel", "slogan": "L’image qui transforme l’avenir", "foundingDate": "2025-08-14", "founder": {"@type": "Person", "name": "Abdoul Bassite DIPAMA"}, "email": "eveilvisuel@gmail.com", "telephone": ["+22605569966", "+22607551314"], "address": {"@type": "PostalAddress", "addressLocality": "Ouagadougou", "addressCountry": "BF"}, "sameAs": ["https://www.youtube.com/@AEveil_visuel", "https://www.facebook.com/share/1EvKwuCXQK/", "https://www.tiktok.com/@eveil_visuel"], "url": "https://eveilvisuel.com/", "logo": "https://eveilvisuel.com/apple-touch-icon.png"}</script>
 </head>
@@ -55,7 +55,7 @@
     <p class="lead">Chaque don, petit ou grand, nous aide à produire nos films et nous rapproche de notre siège et de notre chaîne télé.</p>
   </div>
 </section>
-<section class="bloc don" data-ambiance="braise">
+<section class="bloc don" data-ambiance="braise" data-notif="{&quot;email&quot;: &quot;https://formsubmit.co/ajax/eveilvisuel@gmail.com&quot;, &quot;numero&quot;: &quot;07 55 13 14&quot;, &quot;base&quot;: &quot;projects/eveil-visuel/databases/(default)/documents&quot;, &quot;firestore&quot;: &quot;https://firestore.googleapis.com/v1/projects/eveil-visuel/databases/(default)/documents:commit?key=AIzaSyB-yQ5K7FKABmOG-6yJWkLKj6fbmsVNasM&quot;}">
   <div class="conteneur">
     <div class="don-choix reveal" role="tablist" aria-label="Type de don">
       <button class="don-option" type="button" role="tab" id="onglet-anonyme" aria-selected="true" aria-controls="don-anonyme"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 4.5 6v5.5c0 4.6 3.2 8.5 7.5 9.7 4.3-1.2 7.5-5.1 7.5-9.7V6z"/><path d="M9 12.5l2 2 4-4.5"/></svg><span><b>Don anonyme</b><small>Payez directement par Orange Money ou Wave, sans donner votre nom.</small></span></button>
@@ -64,7 +64,7 @@
 
     <div class="panneau" id="don-anonyme" role="tabpanel" aria-labelledby="onglet-anonyme">
       <div class="paiements">
-        <article class="paiement" data-numero="07551314" data-code="*144*10*{numero}*{montant}#">
+        <article class="paiement" data-moyen="orange" data-numero="07551314" data-code="*144*10*{numero}*{montant}#">
           <div class="paiement-tete"><span class="operateur om">Orange Money</span><span>au <b>07 55 13 14</b></span></div>
           <div class="champ"><label for="montant-om">Montant de votre don (FCFA)</label><input id="montant-om" type="number" inputmode="numeric" min="50" placeholder="Ex. : 5000"></div>
           <div class="montants"><button class="montant-rapide" type="button" data-montant="1000">1&nbsp;000&nbsp;F</button><button class="montant-rapide" type="button" data-montant="2000">2&nbsp;000&nbsp;F</button><button class="montant-rapide" type="button" data-montant="5000">5&nbsp;000&nbsp;F</button><button class="montant-rapide" type="button" data-montant="10000">10&nbsp;000&nbsp;F</button><button class="montant-rapide" type="button" data-montant="25000">25&nbsp;000&nbsp;F</button></div>
@@ -76,8 +76,10 @@
           </div>
           <p class="note">Sur iPhone, si le bouton n’ouvre pas le clavier d’appel, copiez le code puis collez-le dans le clavier.</p>
         </article>
-        <article class="paiement">
+        <article class="paiement" data-moyen="wave">
           <div class="paiement-tete"><span class="operateur wave">Wave</span><span>au <b>07 55 13 14</b></span></div>
+          <div class="champ"><label for="montant-wave">Montant de votre don (FCFA)</label><input id="montant-wave" type="number" inputmode="numeric" min="50" placeholder="Ex. : 5000"></div>
+          <div class="montants"><button class="montant-rapide" type="button" data-montant="1000">1&nbsp;000&nbsp;F</button><button class="montant-rapide" type="button" data-montant="2000">2&nbsp;000&nbsp;F</button><button class="montant-rapide" type="button" data-montant="5000">5&nbsp;000&nbsp;F</button><button class="montant-rapide" type="button" data-montant="10000">10&nbsp;000&nbsp;F</button><button class="montant-rapide" type="button" data-montant="25000">25&nbsp;000&nbsp;F</button></div>
           <ol class="etapes-envoi">
             <li><span>01</span><p>Ouvrez l’application <b>Wave</b>.</p></li>
             <li><span>02</span><p>Touchez <b>Envoyer</b>, puis entrez le <b>+226 07 55 13 14</b>.</p></li>
@@ -86,7 +88,8 @@
           <div class="boutons"><button class="btn btn-verre" type="button" data-copier="+22607551314">Copier le numéro</button></div>
         </article>
       </div>
-      <p class="note centre">Rien ne vous est demandé : votre don reste anonyme. Merci pour votre soutien !</p>
+      <p class="note centre statut-don" data-statut-don role="status" hidden>Merci ! L’équipe d’Éveil Visuel est prévenue du montant de votre don.</p>
+      <p class="note centre">Rien ne vous est demandé : votre don reste anonyme. L’association est seulement prévenue du montant et du moyen choisi, jamais de votre nom ni de votre numéro. Merci pour votre soutien !</p>
     </div>
 
     <div class="panneau" id="don-nominatif" role="tabpanel" aria-labelledby="onglet-nom" hidden>
@@ -166,7 +169,7 @@
   <div class="cadre"></div>
 </dialog>
 
-<script src="assets/js/main.js?v=d8bd1cef" defer></script>
-<script type="module" src="assets/js/compte.js?v=174d340e"></script>
+<script src="assets/js/main.js?v=929d5343" defer></script>
+<script type="module" src="assets/js/compte.js?v=de5d4851"></script>
 </body>
 </html>

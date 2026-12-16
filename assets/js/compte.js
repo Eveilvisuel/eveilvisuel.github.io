@@ -418,6 +418,8 @@ function espaceBureau() {
   let membres = [];
   let demandes = [];
   let equipe = [];
+  let dons = [];
+  let erreurDons = "";
 
   async function charger(u) {
     const bureau = await estBureau(u);
@@ -449,6 +451,7 @@ function espaceBureau() {
     afficherMembres();
     afficherDemandes();
     afficherEquipe();
+    chargerDons();   // à part : sans les nouvelles règles Firestore, le reste de l'espace marche quand même
   }
 
   const afficherChiffres = () => {
@@ -551,6 +554,81 @@ function espaceBureau() {
   }
   filtreType.addEventListener("change", afficherDemandes);
 
+  // Dons (avis envoyés par la page Don : anonymes ou avec nom)
+  const MOYENS_DON = { orange: "Orange Money", wave: "Wave", whatsapp: "WhatsApp", email: "e-mail" };
+  const NATURES_DON = { Argent: "De l’argent", Matériel: "Du matériel", Autre: "Autre chose" };
+  const fcfa = (n) => `${Number(n || 0).toLocaleString("fr-FR").replace(/\s/g, " ")} F`;
+  const filtreDon = zoneEspace.querySelector("[data-filtre-don]");
+  const typeDon = () => filtreDon.querySelector("input:checked")?.value || "";
+  const donsFiltres = () => dons.filter((d) => !typeDon() || d.type === typeDon());
+  async function chargerDons() {
+    try {
+      const r = await fb.F.getDocs(fb.F.query(fb.F.collection(fb.db, "dons"), fb.F.orderBy("cree", "desc"), fb.F.limit(1000)));
+      dons = r.docs.map((x) => ({ id: x.id, ref: x.ref, ...x.data() }));
+      erreurDons = "";
+    } catch (err) {
+      erreurDons = err?.code === "permission-denied"
+        ? "Les dons ne peuvent pas encore s’afficher : collez les nouvelles règles Firestore (fichier firestore.rules) dans la console Firebase, puis rechargez la page."
+        : (messageErreur(err) || "Les dons n’ont pas pu être chargés.");
+    }
+    afficherDons();
+  }
+  function afficherDons() {
+    const erreur = zoneEspace.querySelector("[data-erreur-dons]");
+    erreur.textContent = erreurDons;
+    erreur.hidden = !erreurDons;
+    const debutMois = new Date();
+    debutMois.setDate(1);
+    debutMois.setHours(0, 0, 0, 0);
+    const somme = (l) => l.reduce((s, d) => s + (Number(d.montant) || 0), 0);
+    zoneEspace.querySelector('[data-total="mois"]').textContent = fcfa(somme(dons.filter((d) => quand(d.cree) >= debutMois.getTime())));
+    zoneEspace.querySelector('[data-total="tout"]').textContent = fcfa(somme(dons));
+    zoneEspace.querySelector('[data-total="nombre"]').textContent = dons.length;
+    const liste = donsFiltres();
+    zoneEspace.querySelector("[data-compte-dons]").textContent = `${liste.length} don${liste.length > 1 ? "s" : ""}`;
+    zoneEspace.querySelector("[data-liste-dons]").replaceChildren(...liste.map((d) => {
+      const li = el("li");
+      const details = el("details");
+      const resume = el("summary");
+      const anonyme = d.type === "anonyme";
+      resume.append(el("span", "etiquette forte", anonyme ? "Anonyme" : "Avec nom"));
+      resume.append(el("b", "", d.montant ? fcfa(d.montant) : (anonyme ? "Montant non indiqué" : NATURES_DON[d.nature] || "Don")));
+      if (!anonyme && d.nom) resume.append(el("span", "", d.nom));
+      resume.append(el("span", "note", [dateFr(d.cree, true), MOYENS_DON[d.moyen] || d.moyen].filter(Boolean).join(" · ")));
+      const lignes = anonyme
+        ? [`Don lancé depuis le site par ${MOYENS_DON[d.moyen] || d.moyen}.`,
+          `À vérifier : un SMS ${MOYENS_DON[d.moyen] || ""} de ${d.montant ? fcfa(d.montant) : "ce montant"} doit être arrivé.`]
+        : [`Nom : ${d.nom || ""}`, `Téléphone : ${d.telephone || ""}`, `Don proposé : ${NATURES_DON[d.nature] || d.nature || ""}`,
+          ...(d.montant ? [`Montant envisagé : ${fcfa(d.montant)}`] : []),
+          ...(d.description ? [`Description : ${d.description}`] : []),
+          ...(d.message ? ["", d.message] : []),
+          "", `Envoyé par ${d.moyen === "email" ? "e-mail" : "WhatsApp"}.`];
+      details.append(resume, el("pre", "message", lignes.join("\n")));
+      const boutons = el("div", "boutons");
+      const wa = !anonyme && lienWhatsapp(d.telephone);
+      if (wa) {
+        const a = el("a", "btn btn-primaire btn-petit", "Répondre sur WhatsApp");
+        a.href = wa; a.target = "_blank"; a.rel = "noopener";
+        boutons.append(a);
+      }
+      const suppr = el("button", "lien danger", "Supprimer");
+      suppr.type = "button";
+      suppr.addEventListener("click", async () => {
+        if (!window.confirm("Supprimer définitivement ce don de la liste ?")) return;
+        try {
+          await fb.F.deleteDoc(d.ref);
+          dons = dons.filter((x) => x.id !== d.id);
+          afficherDons();
+        } catch (err) { window.alert(messageErreur(err) || "La suppression n’a pas abouti."); }
+      });
+      boutons.append(suppr);
+      details.append(boutons);
+      li.append(details);
+      return li;
+    }));
+  }
+  filtreDon.addEventListener("change", afficherDons);
+
   // Membres du bureau
   const erreurEquipe = zoneEspace.querySelector("[data-erreur-equipe]");
   function afficherEquipe() {
@@ -632,6 +710,13 @@ function espaceBureau() {
       demandes.filter((d) => !typeChoisi() || d.type === typeChoisi()).map((d) => [
         cellule(dateFr(d.cree, true)), cellule(TYPES[d.type] || d.type), cellule(d.nom || parUid[d.uid]?.nom),
         celluleTel(parUid[d.uid]?.whatsapp), cellule(d.canal === "email" ? "E-mail" : "WhatsApp"), cellule(sansGras(d.message))]));
+  });
+  zoneEspace.querySelector('[data-action="exporter-dons"]').addEventListener("click", () => {
+    telecharger(`Dons Éveil Visuel ${jour()}.csv`,
+      ["Date", "Type", "Moyen", "Montant (FCFA)", "Nom", "Téléphone", "Don proposé", "Description", "Message"],
+      donsFiltres().map((d) => [cellule(dateFr(d.cree, true)), cellule(d.type === "anonyme" ? "Anonyme" : "Avec nom"),
+        cellule(MOYENS_DON[d.moyen] || d.moyen), cellule(d.montant || ""), cellule(d.nom), celluleTel(d.telephone),
+        cellule(NATURES_DON[d.nature] || d.nature), cellule(d.description), cellule(d.message)]));
   });
 
   ui.demarrer();
