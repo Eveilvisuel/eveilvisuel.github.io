@@ -182,13 +182,25 @@
       autre.textContent = parMail ? "Envoyer plutôt sur WhatsApp" : "Envoyer plutôt par e-mail";
       [principal, autre].forEach((a) => { if (a.href.startsWith("https:")) a.target = "_blank"; else a.removeAttribute("target"); });
 
+      // Personne connectée à son espace : une copie de la demande est gardée (sauf idée envoyée sans nom)
+      const anonyme = formulaire.dataset.type === "idee" && !val("nom");
+      const copie = window.evCompte && racine.classList.contains("connecte") && !anonyme
+        ? window.evCompte.enregistrer({ type: formulaire.dataset.type, canal: parMail ? "email" : "whatsapp", message }).catch(() => {})
+        : null;
+      merci.dataset.copie = copie ? "oui" : "non";
+
       formulaire.hidden = true;
       merci.hidden = false;
       merci.focus({ preventScroll: true });
       merci.scrollIntoView({ block: "center" });
       // E-mail : la messagerie s'ouvre. WhatsApp : l'application sur téléphone, WhatsApp Web sur ordinateur.
-      if (parMail || tactile) setTimeout(() => { window.location.href = parMail ? mail : wa; }, 250);
-      else if (!window.open(wa, "_blank")) window.location.href = wa;
+      // Si une copie s'enregistre, on lui laisse jusqu'à 3 secondes avant de quitter la page.
+      if (parMail || tactile) {
+        const partir = () => { window.location.href = parMail ? mail : wa; };
+        const delai = (ms) => new Promise((r) => setTimeout(r, ms));
+        if (copie) Promise.all([delai(250), Promise.race([copie, delai(3000)])]).then(partir);
+        else setTimeout(partir, 250);
+      } else if (!window.open(wa, "_blank")) window.location.href = wa;
     });
     merci.querySelector(".modifier").addEventListener("click", () => {
       merci.hidden = true;
