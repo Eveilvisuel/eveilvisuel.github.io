@@ -124,7 +124,7 @@ html.menu-ouvert, html.menu-ouvert body { overflow: hidden; }
 .tiroir li { opacity: 0; transform: translateX(-18px); transition: opacity .45s, transform .5s var(--courbe); transition-delay: calc(var(--k) * 45ms + 90ms); }
 html.menu-ouvert .tiroir li { opacity: 1; transform: none; }
 /* seulement les liens du menu : les boutons et les réseaux du bas gardent leur propre style */
-.tiroir nav a { display: block; padding: 7px 0; font-size: clamp(25px, 7.6vw, 38px); color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color .2s, transform .3s var(--courbe); }
+.tiroir nav a { display: block; padding: 8px 0; font-size: clamp(20px, 5.9vw, 30px); color: #fff; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color .2s, transform .3s var(--courbe); }
 .tiroir nav a .bh { display: block; max-width: 100%; }
 .tiroir nav a:hover, .tiroir nav a:active { color: var(--orange); transform: translateX(6px); }
 .tiroir nav a[aria-current] { color: var(--orange); }
@@ -168,30 +168,26 @@ html.menu-ouvert .tiroir li { opacity: 1; transform: none; }
 .hero .lead { max-width: 34ch; margin: 0 auto; color: #c9d4dc; font-size: 14.5px; }
 .hero-bas { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: auto; padding: 26px var(--gout) 0; }
 .hero-bas .boutons { justify-content: center; }
-.hero-generique { order: 2; display: grid; gap: 3px; margin: 0; font-size: 10px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: rgba(238, 242, 245, .62); text-align: center; }
-.hero-generique span { font-weight: 600; letter-spacing: .24em; color: rgba(163, 179, 191, .7); }
 .point { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pouls 2s infinite; }
 @keyframes pouls { 0% { box-shadow: 0 0 0 0 rgba(242, 139, 28, .7); } 70% { box-shadow: 0 0 0 10px rgba(242, 139, 28, 0); } 100% { box-shadow: 0 0 0 0 rgba(242, 139, 28, 0); } }
 .defiler { display: none; position: relative; width: 26px; height: 42px; border: 1.5px solid rgba(255, 255, 255, .4); border-radius: 20px; }
 .defiler i { position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: molette 1.8s infinite; }
 @keyframes molette { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
-/* ordinateur : cinémascope plein écran, titre au centre de l'image, bande du bas en trois parties */
+/* ordinateur : vidéo en plein écran, sans bande ni bord visible (demande de l'utilisateur) ; titre au centre,
+   boutons et molette posés en bas sur un dégradé doux qui se fond dans la suite de la page */
 @media (min-width: 900px) {
-  :root { --bande-haut: clamp(84px, 12vh, 124px); --bande-bas: clamp(116px, 17vh, 166px); }
-  /* en haut de l'accueil, l'en-tête est centré dans la bande noire du haut ; il reprend sa hauteur au défilement */
-  body[data-page="index"] .entete-ligne { transition: height .4s var(--courbe); }
-  body[data-page="index"] .entete:not(.defile) .entete-ligne { height: var(--bande-haut); }
-  .hero { display: block; height: 100svh; min-height: 640px; padding: 0; }
-  .hero-ecran { position: absolute; left: 0; right: 0; top: var(--bande-haut); bottom: var(--bande-bas); height: auto; }
-  .hero-voile { background: radial-gradient(75% 70% at 50% 52%, rgba(0, 0, 0, .42), rgba(0, 0, 0, .12) 70%), linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 22%, transparent 78%, rgba(0, 0, 0, .45)); }
-  .hero-contenu { position: absolute; left: 0; right: 0; top: var(--bande-haut); bottom: var(--bande-bas); justify-content: center; margin: 0; }
+  .hero { --bas: clamp(116px, 17vh, 166px); display: block; height: 100svh; min-height: 640px; padding: 0; background: var(--nuit); }
+  .hero-ecran { position: absolute; inset: 0; height: auto; animation: apparition 1.8s ease both; }
+  @keyframes apparition { from { opacity: 0; transform: scale(1.04); } }
+  .hero-voile { background: linear-gradient(180deg, rgba(7, 13, 18, .62) 0%, rgba(7, 13, 18, 0) 24%, rgba(7, 13, 18, 0) 58%, rgba(7, 13, 18, .78) 86%, var(--nuit) 100%),
+                            radial-gradient(60% 52% at 50% 46%, rgba(4, 6, 8, .42), transparent 75%); }
+  .hero-contenu { position: absolute; left: 0; right: 0; top: var(--entete); bottom: var(--bas); justify-content: center; margin: 0; }
   .hero-titre { font-size: clamp(56px, 6.8vw, 108px); margin: 16px 0 18px; }
   .hero .lead { font-size: 16px; max-width: 46ch; color: #d6dfe6; }
-  .hero-bas { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bande-bas); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+  .hero-bas { position: absolute; left: 0; right: 0; bottom: 0; height: var(--bas); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
     padding: 0 max(var(--gout), calc((100vw - var(--max)) / 2)); margin: 0; }
-  .hero-generique { order: 0; justify-self: start; text-align: left; letter-spacing: .2em; white-space: nowrap; }
-  .hero-generique span { letter-spacing: .16em; }
-  .defiler { display: block; justify-self: end; }
+  .hero-bas .boutons { grid-column: 2; }
+  .defiler { display: block; grid-column: 3; justify-self: end; }
 }
 
 /* Manifeste : les mots s'allument au défilement */
