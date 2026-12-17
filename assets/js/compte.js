@@ -560,8 +560,10 @@ function espaceBureau() {
   async function chargerVisites() {
     const erreur = zoneEspace.querySelector("[data-erreur-visites]");
     try {
-      const r = await fb.F.getDocs(fb.F.query(fb.F.collection(fb.db, "visites"), fb.F.orderBy(fb.F.documentId(), "desc"), fb.F.limit(120)));
-      afficherVisites(r.docs.map((x) => ({ jour: x.id, ...x.data() })));
+      // Un seul document par jour : on lit tout et on trie ici. Trier par identifiant à l'envers dans la requête
+      // demanderait un index Firestore (erreur « failed-precondition »).
+      const r = await fb.F.getDocs(fb.F.collection(fb.db, "visites"));
+      afficherVisites(r.docs.map((x) => ({ jour: x.id, ...x.data() })).sort((a, b) => (a.jour < b.jour ? 1 : -1)).slice(0, 400));
       erreur.hidden = true;
     } catch (err) {
       erreur.textContent = err?.code === "permission-denied"
