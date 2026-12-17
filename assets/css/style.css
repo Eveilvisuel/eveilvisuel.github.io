@@ -824,8 +824,8 @@ button.lien { padding: 0; border: 0; background: none; font-family: inherit; cur
 .deplier .numero { flex: none; font-size: 12px; font-weight: 800; letter-spacing: .1em; color: var(--ciel); }
 .deplier.mission h3 { font-size: 18px; }
 .deplier.projet { border-radius: 24px; background: rgba(12, 21, 28, .74); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.deplier.projet summary { flex-wrap: wrap; padding: 24px; }
-.deplier.projet h3 { flex-basis: 100%; font-size: clamp(19px, 2.4vw, 24px); }
+.deplier.projet summary { padding: 24px; }
+.deplier.projet h3 { font-size: clamp(19px, 2.4vw, 24px); }
 .deplier.projet .deplier-texte { padding: 0 24px 24px; }
 .deplier.projet .deplier-texte p { font-size: 15px; }
 .deplier-aide { margin-right: auto; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); }
