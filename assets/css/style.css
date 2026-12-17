@@ -856,3 +856,13 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
 .reseau-ligne { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 99px; border: 1px solid var(--ligne); color: var(--texte); font-size: 14px; font-weight: 700; text-decoration: none; transition: border-color .3s, background .3s; }
 .reseau-ligne:hover { border-color: rgba(91, 181, 249, .6); background: rgba(91, 181, 249, .1); }
 .programme-bloc .lead + .boutons { margin-top: 28px; }
+.deplier.petit summary { padding: 14px 16px; }
+.deplier.petit h3 { font-size: 14.5px; }
+.deplier.petit .deplier-texte { padding: 0 16px 14px; }
+.deplier.petit .deplier-texte p { font-size: 13.5px; }
+.deplier.petit .deplier-signe { width: 26px; height: 26px; }
+.pile-deplier { display: grid; gap: 10px; margin: 22px 0 24px; }
+.suite-note { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--doux); }
+.programme-but { padding-bottom: 0; }
+.programme-but .citation { max-width: 24ch; }
+.programme-grille .titre + .lead { margin-top: 16px; }
