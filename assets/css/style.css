@@ -866,3 +866,36 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
 .programme-but { padding-bottom: 0; }
 .programme-but .citation { max-width: 24ch; }
 .programme-grille .titre + .lead { margin-top: 16px; }
+
+/* Un film par acteur : le programme en vitrine, un verbe en grand par carte */
+.vitrine { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 900px) { .vitrine { grid-template-columns: repeat(4, 1fr); gap: 16px; } }
+.vitrine-carte {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  aspect-ratio: 3 / 4; padding: 18px; border-radius: 22px; border: 1px solid var(--ligne); text-align: center;
+  background: radial-gradient(130% 110% at 0% 0%, rgba(242, 139, 28, .2), transparent 58%), radial-gradient(130% 110% at 100% 100%, rgba(91, 181, 249, .14), transparent 58%), var(--nuit-2);
+  transition: border-color .35s, transform .5s var(--courbe);
+}
+.vitrine-carte:nth-child(even) { background: radial-gradient(130% 110% at 100% 0%, rgba(91, 181, 249, .2), transparent 58%), radial-gradient(130% 110% at 0% 100%, rgba(242, 139, 28, .14), transparent 58%), var(--nuit-2); }
+.vitrine-carte:hover { border-color: rgba(242, 139, 28, .6); transform: translateY(-4px); }
+.vitrine-carte:nth-child(even):hover { border-color: rgba(91, 181, 249, .6); }
+.vitrine-carte .numero { position: absolute; top: 16px; left: 18px; font-size: 12px; font-weight: 800; letter-spacing: .1em; color: var(--pale); }
+.vitrine-carte h3 { width: 90%; margin: 0; font-size: clamp(24px, 2.9vw, 36px); color: var(--orange); }
+.vitrine-carte:nth-child(even) h3 { color: var(--ciel); }
+.vitrine-carte h3 .bh { display: block; margin-inline: auto; }
+.vitrine-carte p { font-size: 14px; font-weight: 650; line-height: 1.35; color: var(--texte); }
+.pourquoi-texte { margin-top: 18px; }
+.photo-pourquoi img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 26px; box-shadow: 0 30px 70px -28px rgba(0, 0, 0, .9); }
+@media (min-width: 900px) { .photo-pourquoi { max-width: 440px; justify-self: end; } }
+.prix-adhesion { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 24px 0 20px; }
+.prix-adhesion b { font-size: clamp(28px, 3.4vw, 38px); font-weight: 800; color: var(--orange); }
+.prix-adhesion span { font-size: 13.5px; color: var(--doux); }
+.soutiens { display: grid; gap: 12px; }
+@media (min-width: 760px) { .soutiens { grid-template-columns: 1fr 1fr; gap: 16px; } }
+.soutien { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 28px; border-radius: 24px; border: 1px solid var(--ligne); background: var(--carte); color: var(--texte); text-decoration: none; transition: border-color .3s, transform .45s var(--courbe); }
+.soutien:hover { transform: translateY(-3px); border-color: rgba(91, 181, 249, .6); }
+.soutien.vedette { background: linear-gradient(135deg, var(--orange), #e0760b); border-color: transparent; color: var(--encre); }
+.soutien h3 { margin: 0; font-size: clamp(19px, 2.2vw, 23px); font-weight: 800; }
+.soutien p { font-size: 14px; color: var(--doux); }
+.soutien.vedette p { color: rgba(27, 15, 2, .8); }
+.soutien .btn { margin-top: 12px; }
