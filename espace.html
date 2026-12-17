@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=601c2714">
+<link rel="stylesheet" href="assets/css/style.css?v=03bc8aa7">
 <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("ev-compte"))document.documentElement.classList.add("connecte")}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "NGO", "name": "Éveil Visuel", "slogan": "L’image qui transforme l’avenir", "foundingDate": "2025-08-14", "founder": {"@type": "Person", "name": "Abdoul Bassite DIPAMA"}, "email": "eveilvisuel@gmail.com", "telephone": ["+22605569966", "+22607551314"], "address": {"@type": "PostalAddress", "addressLocality": "Ouagadougou", "addressCountry": "BF"}, "sameAs": ["https://www.youtube.com/@AEveil_visuel", "https://www.facebook.com/share/1EvKwuCXQK/", "https://www.tiktok.com/@eveil_visuel"], "url": "https://eveilvisuel.com/", "logo": "https://eveilvisuel.com/apple-touch-icon.png", "@id": "https://eveilvisuel.com/#organisation", "alternateName": ["Eveil Visuel", "Éveil Visuel Burkina"], "description": "Association burkinabè de production audiovisuelle et de sensibilisation sociale, apolitique et à but non lucratif, créée le 14 août 2025 à Ouagadougou.", "areaServed": {"@type": "Country", "name": "Burkina Faso"}, "knowsAbout": ["Production audiovisuelle", "Sensibilisation sociale", "Santé mentale", "Jeu d’acteur", "Cinéma burkinabè"]}, {"@type": "WebSite", "@id": "https://eveilvisuel.com/#site", "url": "https://eveilvisuel.com/", "name": "Éveil Visuel", "inLanguage": "fr", "publisher": {"@id": "https://eveilvisuel.com/#organisation"}}]}</script>
 </head>
@@ -36,7 +36,7 @@
     <a class="logo" href="/" aria-label="Éveil Visuel, accueil"><img src="assets/img/logo-eveil-visuel-320.webp" srcset="assets/img/logo-eveil-visuel-120.webp 120w, assets/img/logo-eveil-visuel-320.webp 320w" sizes="52px" width="52" height="44" alt="Éveil Visuel"></a>
     <nav class="menu" aria-label="Menu principal"><ul><li><a href="association">L’association</a></li><li><a href="actualites">Actualités</a></li><li><a href="activites">Activités</a></li><li><a href="productions">Productions</a></li><li><a href="podcast">Podcast</a></li><li><a href="programme">Un film par acteur</a></li><li><a href="equipe">L’équipe</a></li><li><a href="contact">Contact</a></li></ul></nav>
     <a class="btn btn-primaire btn-petit entete-cta" href="inscription">Nous rejoindre</a>
-    <a class="compte-btn" href="espace" aria-label="Mon espace" aria-current="page"><span class="compte-avatar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></a><button class="burger" type="button" aria-label="Ouvrir le menu" aria-controls="tiroir" aria-expanded="false"><svg class="clap" viewBox="0 0 24 24" aria-hidden="true"><rect class="clap-corps" x="3" y="10.5" width="18" height="9.5" rx="1.6"/><g class="clap-baton"><rect x="3" y="6" width="18" height="4" rx="1"/><path d="M6.6 6h3l-2.2 4h-3zM12.6 6h3l-2.2 4h-3zM18.6 6h2.4v.5L19.3 10h-2.9z"/></g></svg><span></span><span></span></button>
+    <a class="compte-btn" href="espace" aria-label="Mon espace" aria-current="page"><span class="compte-avatar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span></a><div class="entete-droite"><button class="recherche-btn" type="button" data-ouvrir-recherche aria-label="Rechercher sur le site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.2 15.2 5.3 5.3"/></svg></button><button class="burger" type="button" aria-label="Ouvrir le menu" aria-controls="tiroir" aria-expanded="false"><svg class="clap" viewBox="0 0 24 24" aria-hidden="true"><rect class="clap-corps" x="3" y="10.5" width="18" height="9.5" rx="1.6"/><g class="clap-baton"><rect x="3" y="6" width="18" height="4" rx="1"/><path d="M6.6 6h3l-2.2 4h-3zM12.6 6h3l-2.2 4h-3zM18.6 6h2.4v.5L19.3 10h-2.9z"/></g></svg><span></span><span></span></button></div>
   </div>
 </header>
 
@@ -188,12 +188,27 @@
   </div>
 </footer>
 
+<dialog class="recherche" id="recherche" aria-label="Rechercher sur le site">
+  <div class="recherche-tete">
+    <label class="recherche-champ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="m15.2 15.2 5.3 5.3"/></svg><span class="sr-only">Rechercher</span><input type="search" placeholder="Un film, un podcast, une page…" autocomplete="off" enterkeyhint="search"></label>
+    <button class="fermer-recherche" type="button" aria-label="Fermer la recherche">×</button>
+  </div>
+  <div class="recherche-corps">
+    <div class="recherche-suggestions"><p>Suggestions</p><div>
+      <button type="button" data-terme="Tu vas bien">Tu vas bien ?</button><button type="button" data-terme="podcast">Podcast</button>
+      <button type="button" data-terme="acteur">Devenir acteur</button><button type="button" data-terme="don">Faire un don</button>
+      <button type="button" data-terme="Le Grin">LE GRIN</button><button type="button" data-terme="casting">Castings</button></div></div>
+    <ul class="resultats" aria-live="polite"></ul>
+    <p class="resultats-vide" hidden></p>
+  </div>
+</dialog>
+
 <dialog class="lecteur" id="lecteur" aria-label="Lecteur vidéo">
   <button class="fermer" type="button" aria-label="Fermer la vidéo">×</button>
   <div class="cadre"></div>
 </dialog>
 
-<script src="assets/js/main.js?v=60b7edf9" defer></script>
+<script src="assets/js/main.js?v=7efeb914" defer></script>
 <script type="module" src="assets/js/compte.js?v=6edcaa38"></script>
 </body>
 </html>

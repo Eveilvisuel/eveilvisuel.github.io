@@ -36,7 +36,12 @@
   const lecteur = document.getElementById("lecteur");
   const cadre = lecteur.querySelector(".cadre");
   // YouTube (format paysage) ou TikTok (format vertical), dans la même fenêtre
-  document.querySelectorAll("[data-video], [data-tiktok]").forEach((b) => b.addEventListener("click", () => {
+  // (délégation : marche aussi pour les vidéos trouvées par la recherche)
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-video], [data-tiktok]");
+    if (!b) return;
+    const boite = b.closest("dialog");
+    if (boite && boite !== lecteur) boite.close();
     const iframe = document.createElement("iframe");
     const tiktok = b.dataset.tiktok;
     iframe.src = tiktok
@@ -48,10 +53,76 @@
     lecteur.classList.toggle("vertical", Boolean(tiktok));
     cadre.replaceChildren(iframe);
     lecteur.showModal();
-  }));
+  });
   lecteur.addEventListener("close", () => { cadre.replaceChildren(); lecteur.classList.remove("vertical"); });
   lecteur.querySelector(".fermer").addEventListener("click", () => lecteur.close());
   lecteur.addEventListener("click", (e) => { if (e.target === lecteur) lecteur.close(); });
+
+  // Recherche dans le site : l'index (recherche.json) n'est chargé qu'à la première ouverture.
+  // Sans accents ni majuscules ; tous les mots tapés doivent être trouvés.
+  const boiteR = document.getElementById("recherche");
+  if (boiteR) {
+    const champ = boiteR.querySelector("input");
+    const liste = boiteR.querySelector(".resultats");
+    const vide = boiteR.querySelector(".resultats-vide");
+    const sugg = boiteR.querySelector(".recherche-suggestions");
+    const norm = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const esc = (t) => (t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let index = null, attente = null;
+    const charger = () => index ? Promise.resolve(index) : (attente = attente || fetch("recherche.json").then((r) => r.json()).then((d) => {
+      index = d.map((x) => ({ ...x, nt: norm(x.t), nd: norm(x.d), nx: norm(x.x), nk: norm(x.k) }));
+      return index;
+    }));
+    const surligner = (texte, mots) => {
+      const n = texte.normalize("NFC"), nn = norm(n);
+      const zones = [];
+      mots.forEach((m) => { let i = nn.indexOf(m); while (i >= 0) { zones.push([i, i + m.length]); i = nn.indexOf(m, i + m.length); } });
+      zones.sort((a, b) => a[0] - b[0]);
+      let out = "", pos = 0;
+      zones.forEach(([a, b]) => { if (a < pos) return; out += esc(n.slice(pos, a)) + "<mark>" + esc(n.slice(a, b)) + "</mark>"; pos = b; });
+      return out + esc(n.slice(pos));
+    };
+    const extrait = (x, mots) => {
+      const source = (x.d && mots.some((m) => x.nd.includes(m))) || !x.x ? (x.d || "") : x.x;
+      if (!source) return "";
+      const n = source.normalize("NFC"), nn = norm(n);
+      const i = Math.max(0, ...mots.map((m) => nn.indexOf(m)).filter((k) => k >= 0).slice(0, 1));
+      const a = Math.max(0, i - 50), b = Math.min(n.length, i + 110);
+      return (a > 0 ? "… " : "") + surligner(n.slice(a, b), mots) + (b < n.length ? " …" : "");
+    };
+    const afficher = () => {
+      const mots = norm(champ.value).split(/[^a-z0-9]+/).filter((m) => m.length > 1);
+      sugg.hidden = mots.length > 0;
+      if (!mots.length) { liste.replaceChildren(); vide.hidden = true; return; }
+      const trouves = index.map((x) => {
+        const tout = `${x.nt} ${x.nk} ${x.nd} ${x.nx}`;
+        if (!mots.every((m) => tout.includes(m))) return null;
+        let score = 0;
+        mots.forEach((m) => { if (x.nt.includes(m)) score += 6; if (x.nt.startsWith(m)) score += 3; if (x.nd.includes(m)) score += 2; if (x.nk.includes(m)) score += 2; if (x.nx.includes(m)) score += 1; });
+        if (x.k === "Page") score += 1;
+        return { x, score };
+      }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 24);
+      vide.hidden = trouves.length > 0;
+      vide.textContent = `Aucun résultat pour « ${champ.value.trim()} ». Essayez un autre mot.`;
+      liste.innerHTML = trouves.map(({ x }) => {
+        const contenu = `<span class="r-type">${esc(x.k)}</span><span class="r-titre">${surligner(x.t, mots)}</span>`
+          + (x.v ? "" : `<span class="r-extrait">${extrait(x, mots)}</span>`);
+        return x.v
+          ? `<li><button type="button" data-video="${esc(x.v)}" data-titre="${esc(x.t)}">${contenu}</button></li>`
+          : `<li><a href="${esc(x.u)}">${contenu}</a></li>`;
+      }).join("");
+    };
+    const ouvrir = () => { boiteR.showModal(); champ.focus(); charger().then(afficher).catch(() => {}); };
+    document.querySelectorAll("[data-ouvrir-recherche]").forEach((b) => b.addEventListener("click", () => { if (racine.classList.contains("menu-ouvert")) basculer(false); ouvrir(); }));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && !boiteR.open && !/^(input|textarea|select)$/i.test(document.activeElement.tagName)) { e.preventDefault(); ouvrir(); }
+    });
+    champ.addEventListener("input", () => charger().then(afficher).catch(() => {}));
+    sugg.querySelectorAll("[data-terme]").forEach((b) => b.addEventListener("click", () => { champ.value = b.dataset.terme; champ.focus(); charger().then(afficher); }));
+    liste.addEventListener("click", (e) => { if (e.target.closest("a")) boiteR.close(); });
+    boiteR.querySelector(".fermer-recherche").addEventListener("click", () => boiteR.close());
+    boiteR.addEventListener("click", (e) => { if (e.target === boiteR) boiteR.close(); });
+  }
 
   // Boutons d'action : on propose WhatsApp ou e-mail, avec le message déjà rédigé
   const choix = document.getElementById("choix");
