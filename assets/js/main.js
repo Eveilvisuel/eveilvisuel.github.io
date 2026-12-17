@@ -487,4 +487,16 @@
   image();
 
   document.querySelectorAll(".annee").forEach((s) => { s.textContent = new Date().getFullYear(); });
+
+  // Cartes à déplier : un lien vers l'une d'elles (ex. association.html#siege) l'ouvre directement
+  const ouvrirAncre = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const carte = id && document.getElementById(id);
+    if (!carte || carte.tagName !== "DETAILS") return;
+    carte.open = true;
+    carte.classList.add("visible");
+    setTimeout(() => carte.scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "center" }), 250);
+  };
+  ouvrirAncre();
+  window.addEventListener("hashchange", ouvrirAncre);
 })();
