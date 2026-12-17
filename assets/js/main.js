@@ -499,4 +499,10 @@
   };
   ouvrirAncre();
   window.addEventListener("hashchange", ouvrirAncre);
+
+  // L'équipe : les cartes « Félicitations » se retournent pour révéler la photo
+  document.querySelectorAll(".felicitation").forEach((b) => b.addEventListener("click", () => {
+    const ouverte = b.classList.toggle("revele");
+    b.setAttribute("aria-pressed", ouverte ? "true" : "false");
+  }));
 })();
