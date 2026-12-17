@@ -17,7 +17,7 @@
   burger.addEventListener("click", () => basculer(!racine.classList.contains("menu-ouvert")));
   tiroir.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => basculer(false)));
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") basculer(false); });
-  window.matchMedia("(min-width: 1120px)").addEventListener("change", (m) => { if (m.matches) basculer(false); });
+  window.matchMedia("(min-width: 1280px)").addEventListener("change", (m) => { if (m.matches) basculer(false); });
 
   // Vidéo d'accueil : version légère sur téléphone, rien si l'économiseur de données est actif
   const video = document.querySelector(".hero-video");
