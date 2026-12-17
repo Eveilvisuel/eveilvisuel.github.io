@@ -505,4 +505,37 @@
     const ouverte = b.classList.toggle("revele");
     b.setAttribute("aria-pressed", ouverte ? "true" : "false");
   }));
+
+  // Mesure d'audience anonyme : un compteur par jour dans Firestore (visites/AAAA-MM-JJ), sans cookie ni donnée
+  // personnelle : pages vues, provenance générale (TikTok, Google…) et type d'appareil. Mêmes noms que les règles.
+  const mesure = document.body.dataset.mesure;
+  if (mesure && location.hostname === "eveilvisuel.com") {
+    try {
+      const { url, base } = JSON.parse(mesure);
+      const jour = new Date().toISOString().slice(0, 10);
+      let nouvelle = true;
+      try { nouvelle = !sessionStorage.getItem("ev-visite"); sessionStorage.setItem("ev-visite", "1"); } catch (e) { /* navigation privée */ }
+      const champs = ["vues", `p_${document.body.dataset.page}`];
+      if (nouvelle) {
+        const ref = (document.referrer || "").toLowerCase();
+        const ua = navigator.userAgent;
+        let source = "direct";
+        if (/tiktok/.test(ref) || /musical_ly|bytedance|tiktok/i.test(ua)) source = "tiktok";
+        else if (/facebook|fb\.|messenger/.test(ref) || /FBAN|FBAV|FB_IAB/.test(ua)) source = "facebook";
+        else if (/instagram/.test(ref) || /Instagram/.test(ua)) source = "instagram";
+        else if (/whatsapp|wa\.me/.test(ref) || /WhatsApp/i.test(ua)) source = "whatsapp";
+        else if (/youtube|youtu\.be/.test(ref)) source = "youtube";
+        else if (/google\./.test(ref)) source = "google";
+        else if (/bing\.|duckduckgo|yahoo|ecosia|qwant/.test(ref)) source = "moteurs";
+        else if (ref && !ref.includes(location.hostname)) source = "autre";
+        const mobile = /Mobi|Android|iPhone|iPad/i.test(ua) || window.matchMedia("(max-width: 760px)").matches;
+        champs.push("visites", `s_${source}`, mobile ? "d_mobile" : "d_ordinateur");
+      }
+      fetch(url, {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ writes: [{ transform: { document: `${base}/visites/${jour}`,
+          fieldTransforms: champs.map((c) => ({ fieldPath: c, increment: { integerValue: "1" } })) } }] }),
+      }).catch(() => {});
+    } catch (e) { /* la mesure ne doit jamais gêner la page */ }
+  }
 })();

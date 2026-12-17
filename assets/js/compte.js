@@ -2,7 +2,7 @@
 // Ce script est léger : le SDK Firebase n'est téléchargé que si la personne a déjà un compte
 // (pour enregistrer ses demandes) ou ouvre « Mon espace » / « Espace bureau ».
 // Les règles de sécurité de la base sont dans firestore.rules (console Firebase).
-const R = {"firebase": {"apiKey": "AIzaSyB-yQ5K7FKABmOG-6yJWkLKj6fbmsVNasM", "authDomain": "eveil-visuel.firebaseapp.com", "projectId": "eveil-visuel", "storageBucket": "eveil-visuel.firebasestorage.app", "messagingSenderId": "980666403274", "appId": "1:980666403274:web:a0bdaf2fbe9115b23a6733"}, "version": "13.5.1", "bureau": "eveilvisuel@gmail.com", "whatsapp": "22605569966", "interets": ["Jouer la comédie", "Technique (caméra, son, montage)", "Écrire des scénarios", "Aider l’association", "Suivre l’actualité"]};
+const R = {"firebase": {"apiKey": "AIzaSyB-yQ5K7FKABmOG-6yJWkLKj6fbmsVNasM", "authDomain": "eveil-visuel.firebaseapp.com", "projectId": "eveil-visuel", "storageBucket": "eveil-visuel.firebasestorage.app", "messagingSenderId": "980666403274", "appId": "1:980666403274:web:a0bdaf2fbe9115b23a6733"}, "version": "13.5.1", "bureau": "eveilvisuel@gmail.com", "whatsapp": "22605569966", "interets": ["Jouer la comédie", "Technique (caméra, son, montage)", "Écrire des scénarios", "Aider l’association", "Suivre l’actualité"], "visites": {"p_index": "Accueil", "p_association": "L’association", "p_actualites": "Actualités", "p_productions": "Nos productions", "p_activites": "Nos activités", "p_confidentialite": "Confidentialité", "p_podcast": "Derrière le regard, le podcast", "p_programme": "Un film par acteur", "p_equipe": "L’équipe", "p_inscription": "Inscription", "p_don": "Faire un don", "p_contact": "Contact", "p_en": "About Éveil Visuel", "p_projet": "Travailler avec nous", "s_tiktok": "TikTok", "s_facebook": "Facebook", "s_instagram": "Instagram", "s_whatsapp": "WhatsApp", "s_youtube": "YouTube", "s_google": "Google", "s_moteurs": "Autres moteurs de recherche", "s_autre": "Autres sites", "s_direct": "Adresse tapée ou lien direct", "d_mobile": "Téléphone", "d_ordinateur": "Ordinateur"}};
 const CDN = `https://www.gstatic.com/firebasejs/${R.version}/`;
 const CLE = "ev-compte";
 const racine = document.documentElement;
@@ -452,6 +452,7 @@ function espaceBureau() {
     afficherDemandes();
     afficherEquipe();
     chargerDons();   // à part : sans les nouvelles règles Firestore, le reste de l'espace marche quand même
+    chargerVisites();
   }
 
   const afficherChiffres = () => {
@@ -553,6 +554,57 @@ function espaceBureau() {
     }));
   }
   filtreType.addEventListener("change", afficherDemandes);
+
+  // Visites : compteurs anonymes, un document par jour (visites/AAAA-MM-JJ) écrit par main.js
+  const LIBELLES_VISITES = R.visites || {};
+  async function chargerVisites() {
+    const erreur = zoneEspace.querySelector("[data-erreur-visites]");
+    try {
+      const r = await fb.F.getDocs(fb.F.query(fb.F.collection(fb.db, "visites"), fb.F.orderBy(fb.F.documentId(), "desc"), fb.F.limit(120)));
+      afficherVisites(r.docs.map((x) => ({ jour: x.id, ...x.data() })));
+      erreur.hidden = true;
+    } catch (err) {
+      erreur.textContent = err?.code === "permission-denied"
+        ? "Les visites ne peuvent pas encore s’afficher : les règles Firestore doivent être publiées (publier_regles.py)."
+        : (messageErreur(err) || "Les visites n’ont pas pu être chargées.");
+      erreur.hidden = false;
+    }
+  }
+  function afficherVisites(jours) {
+    const jourIso = (recul) => { const d = new Date(); d.setUTCDate(d.getUTCDate() - recul); return d.toISOString().slice(0, 10); };
+    const nb = (n) => Number(n || 0).toLocaleString("fr-FR").replace(/\s/g, " ");
+    const somme = (liste, cle) => liste.reduce((s, j) => s + (Number(j[cle]) || 0), 0);
+    const j7 = jours.filter((j) => j.jour >= jourIso(6));
+    const j30 = jours.filter((j) => j.jour >= jourIso(29));
+    zoneEspace.querySelector('[data-visites="jour"]').textContent = nb(somme(jours.filter((j) => j.jour === jourIso(0)), "visites"));
+    zoneEspace.querySelector('[data-visites="semaine"]').textContent = nb(somme(j7, "visites"));
+    zoneEspace.querySelector('[data-visites="mois"]').textContent = nb(somme(j30, "visites"));
+    const parJour = Object.fromEntries(jours.map((j) => [j.jour, Number(j.visites) || 0]));
+    const trente = Array.from({ length: 30 }, (_, k) => jourIso(29 - k));
+    const max = Math.max(1, ...trente.map((d) => parJour[d] || 0));
+    zoneEspace.querySelector("[data-courbe-visites]").replaceChildren(...trente.map((d) => {
+      const barre = el("span", "barre");
+      barre.style.setProperty("--h", `${((parJour[d] || 0) / max) * 100}%`);
+      barre.title = `${d.split("-").reverse().join("/")} : ${parJour[d] || 0} visite${(parJour[d] || 0) > 1 ? "s" : ""}`;
+      return barre;
+    }));
+    ["p", "s", "d"].forEach((prefixe) => {
+      const totaux = {};
+      j30.forEach((j) => Object.entries(j).forEach(([k, v]) => {
+        if (k.startsWith(`${prefixe}_`)) totaux[k] = (totaux[k] || 0) + (Number(v) || 0);
+      }));
+      const rangs = Object.entries(totaux).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const haut = Math.max(1, ...rangs.map((r) => r[1]));
+      zoneEspace.querySelector(`[data-rep="${prefixe}"]`).replaceChildren(...(rangs.length ? rangs.map(([k, v]) => {
+        const li = el("li");
+        li.style.setProperty("--l", `${(v / haut) * 100}%`);
+        li.append(el("span", "", LIBELLES_VISITES[k] || k.slice(2)), el("b", "", nb(v)));
+        return li;
+      }) : [el("li", "vide", "Pas encore de données")]));
+    });
+    const premier = jours.length ? jours[jours.length - 1].jour.split("-").reverse().join("/") : "";
+    zoneEspace.querySelector("[data-visites-depuis]").textContent = premier ? `Données depuis le ${premier}.` : "";
+  }
 
   // Dons (avis envoyés par la page Don : anonymes ou avec nom)
   const MOYENS_DON = { orange: "Orange Money", wave: "Wave", whatsapp: "WhatsApp", email: "e-mail" };
