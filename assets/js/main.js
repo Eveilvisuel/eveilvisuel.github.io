@@ -363,6 +363,15 @@
   const zoneFiche = document.getElementById("fiche");
   if (zoneFiche && registre) {
     const q = new URLSearchParams(location.search), dossierF = q.get("f") || "", cleF = q.get("k") || "";
+    // numéro WhatsApp international ; Google Sheets a pu enlever le 0 du début (07551314 → 7551314)
+    const estTel = (k) => /whatsapp|t[ée]l[ée]phone/i.test(k);
+    const numeroWa = (t) => {
+      let n = String(t || "").replace(/\D/g, "");
+      if (n.startsWith("00")) n = n.slice(2);
+      if (n.length === 7) n = `0${n}`;
+      if (n.length === 8) n = `226${n}`;
+      return n.length >= 10 ? n : "";
+    };
     const el = (tag, classe, texte) => { const x = document.createElement(tag); if (classe) x.className = classe; if (texte != null) x.textContent = texte; return x; };
     const introuvable = () => zoneFiche.replaceChildren(el("span", "kicker", "Éveil Visuel"), el("h1", "fiche-nom", "Fiche introuvable"),
       el("p", "fiche-texte", "Ce lien n’est pas valide ou la demande a été supprimée."));
@@ -377,7 +386,11 @@
         const morceaux = [tete];
         if (x.photo) { const f = el("figure", "fiche-photo"); const img = el("img"); img.src = x.photo; img.alt = `Photo de ${x.nom || "la personne"}`; f.append(img); morceaux.push(f); }
         const dl = el("dl", "fiche-champs");
-        x.champs.forEach(([k, v]) => { const d = el("div", "fiche-champ"); d.append(el("dt", "", k), el("dd", "", v)); dl.append(d); });
+        x.champs.forEach(([k, v]) => {
+          const d = el("div", "fiche-champ");
+          d.append(el("dt", "", k), el("dd", "", estTel(k) && /^\d{7}$/.test(v) ? `0${v}` : v));
+          dl.append(d);
+        });
         morceaux.push(dl);
         // réservé à l'équipe
         const equipe = el("section", "fiche-equipe");
@@ -410,8 +423,13 @@
               statut.textContent = r.statut;
               statut.className = `fiche-statut s-${r.statut === "Validé" ? "ok" : "non"}`;
               // numéro du candidat non reconnu : WhatsApp s'ouvre avec le message, l'équipe choisit la conversation
-              const sansNumero = !r.wa && !!r.texte;
-              const lienWa = r.wa || (sansNumero ? `https://wa.me/?text=${encodeURIComponent(r.texte)}` : "");
+              // le script n'a pas reconnu le numéro : la fiche le retrouve (0 remis), sinon on choisit la conversation dans WhatsApp
+              let lienWa = r.wa || "", sansNumero = false;
+              if (!lienWa && r.texte) {
+                const tel = numeroWa((x.champs.find(([k]) => estTel(k)) || [])[1]);
+                lienWa = `https://wa.me/${tel}?text=${encodeURIComponent(r.texte)}`;
+                sansNumero = !tel;
+              }
               retour.textContent = !lienWa ? `C’est noté : statut « ${r.statut} ».`
                 : sansNumero ? "C’est noté. Le numéro du candidat n’a pas été reconnu : touchez le bouton vert, puis choisissez sa conversation dans WhatsApp."
                 : "C’est noté. Touchez le bouton vert pour envoyer le message au candidat.";
