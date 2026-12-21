@@ -371,18 +371,12 @@
     return n.length >= 10 ? n : "";
   };
 
-  // Fiche courte du candidat, pour le message qu'il envoie au deuxième numéro (le lien WhatsApp reste aussi court que possible)
-  const INTITULES = [[/^je souhaite/i, ""], [/^nom/i, ""], [/^ville/i, "Ville"], [/whatsapp|t[ée]l[ée]phone/i, ""],   // souhait et numéro : le 2e numéro les a déjà
-    [/cam[ée]ra/i, "Expérience"], [/^pourquoi/i, "Motivation"], [/^accord pour la photo/i, ""], [/^accord d.un parent/i, "Accord parent"]];
-  const ficheCourte = (champs, nom, dossier) => [
-    `Bonjour, je suis ${nom || "candidat ou candidate"}, dossier ${dossier} validé par Éveil Visuel.`,
-    ...champs.map(([c, v]) => {
-      const regle = INTITULES.find(([m]) => m.test(c));
-      const intitule = regle ? regle[1] : c.replace(/\s*[?:]\s*$/, "");
-      return intitule ? `${intitule} : ${estTel(c) && /^\d{7}$/.test(v) ? `0${v}` : v}` : "";
-    }).filter(Boolean),
-    "Je vous envoie ma photo.",
-  ].join("\n");
+  // Message court que le candidat envoie au deuxième numéro (nom, âge) : le lien WhatsApp reste court
+  const ficheCourte = (champs, nom) => {
+    const age = String((champs.find(([c]) => /^[âa]ge/i.test(c)) || [])[1] || "").trim();
+    const ans = age ? (/ans?\b/i.test(age) ? `, ${age}` : `, ${age} ans`) : "";
+    return `Bonjour, je suis ${nom || "candidat ou candidate"}${ans}, je souhaite rejoindre votre association et on m’a dit de vous contacter pour la suite.`;
+  };
   // encodage pour un lien wa.me : parenthèses, apostrophes et points d'exclamation compris (sinon WhatsApp peut couper le lien)
   const encoderWa = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 
@@ -479,9 +473,9 @@
               let texteWa = r.texte || "";
               if (x.type === "inscription" && r.statut === "Validé" && suite) {
                 texteWa = `Bonjour${x.nom ? ` ${x.nom}` : ""}, ici Éveil Visuel.\nBonne nouvelle : votre candidature (dossier ${dossierF}) est validée !\n\n`
-                  + `Pour être guidé(e) dans les prochaines étapes, écrivez au ${joliTel(suite)} : touchez le lien ci-dessous, votre fiche est déjà écrite dans le message. `
+                  + `Pour être guidé(e) dans les prochaines étapes, écrivez au ${joliTel(suite)} : touchez le lien ci-dessous, votre message est déjà écrit. `
                   + "Envoyez-lui aussi la même photo que celle de votre demande sur le site, elle est nécessaire pour continuer.\n\n"
-                  + `https://wa.me/${suite}?text=${encoderWa(ficheCourte(x.champs, x.nom, dossierF))}`;
+                  + `https://wa.me/${suite}?text=${encoderWa(ficheCourte(x.champs, x.nom))}`;
               }
               // numéro du candidat : retrouvé sur la fiche (0 remis si Google Sheets l'a enlevé) ; sinon on choisit la conversation dans WhatsApp
               let lienWa = "", sansNumero = false;
