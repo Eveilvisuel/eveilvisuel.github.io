@@ -371,49 +371,34 @@
     return n.length >= 10 ? n : "";
   };
 
-  // Lien court du candidat validé (eveilvisuel.com/suite?f=EV-0042&k=…) : il envoie au deuxième numéro sa fiche en texte
-  // (WhatsApp, message déjà écrit), puis sa photo par le partage du téléphone (un lien WhatsApp ne transporte que du texte).
+  // Lien court du candidat validé (eveilvisuel.com/suite?f=EV-0042&k=…) : un seul bouton ouvre WhatsApp vers le deuxième numéro,
+  // avec la fiche du candidat déjà écrite en texte. La photo, il l'envoie lui-même ensuite (le message de validation le lui demande).
   const zoneSuite = document.getElementById("suite");
   if (zoneSuite) {
     const q = new URLSearchParams(location.search), f = q.get("f") || "", k = q.get("k") || "";
-    const num = zoneSuite.dataset.numero, texte = zoneSuite.querySelector(".suite-texte");
-    const btnFiche = document.getElementById("suite-fiche"), btnPhoto = document.getElementById("suite-photo");
-    const figure = zoneSuite.querySelector(".suite-photo"), note = zoneSuite.querySelector(".suite-note");
-    const lienFiche = (lignes) => `https://wa.me/${num}?text=${encodeURIComponent(lignes.join("\n"))}`;
-    const bonjour = (nom) => `Bonjour ! Je suis ${nom || "candidat ou candidate"} (dossier ${f}). Éveil Visuel a validé ma candidature et m’a demandé de vous écrire pour la suite.`;
+    const num = zoneSuite.dataset.numero, texte = zoneSuite.querySelector(".suite-texte"), bouton = document.getElementById("suite-fiche");
+    const lien = (lignes) => `https://wa.me/${num}?text=${encodeURIComponent(lignes.join("\n"))}`;
+    const bonjour = (nom) => `Bonjour ! Je suis ${nom || "candidat ou candidate"} (dossier ${f}). Éveil Visuel a validé ma candidature `
+      + "et m’a demandé de vous écrire pour être guidé(e) dans les prochaines étapes.";
     if (!/^EV-\d{4,}$/.test(f) || !/^[0-9a-f]{16}$/.test(k)) {
       texte.textContent = "Ce lien est incomplet. Touchez-le en entier depuis le message d’Éveil Visuel, ou écrivez-nous directement avec le bouton.";
     } else {
-      texte.textContent = `Dossier ${f}. Envoyez d’abord votre fiche, puis votre photo, au ${joliTel(num)}.`;
-      btnFiche.href = lienFiche([bonjour(""), "", "Je vous envoie ma photo juste après."]);   // en attendant la fiche
+      texte.textContent = `Dossier ${f}. Touchez le bouton : WhatsApp s’ouvre avec votre fiche déjà écrite. Envoyez-la, puis envoyez aussi la même photo que celle de votre demande sur le site.`;
+      bouton.href = lien([bonjour(""), "", "Je vous envoie ma photo juste après."]);
       if (registre) {
-        fetch(`${registre}?api=fiche&f=${encodeURIComponent(f)}&k=${encodeURIComponent(k)}`, { credentials: "omit" })
+        // le bouton attend la fiche (au plus 5 secondes) pour ne pas partir sans les informations
+        bouton.classList.add("en-attente");
+        const pret = () => bouton.classList.remove("en-attente");
+        setTimeout(pret, 5000);
+        fetch(`${registre}?api=fiche&photo=0&f=${encodeURIComponent(f)}&k=${encodeURIComponent(k)}`, { credentials: "omit" })
           .then((r) => r.json()).then((x) => {
             if (!x.ok) return;
             const lignes = x.champs.filter(([c]) => !/^accord pour la photo/i.test(c))
               .map(([c, v]) => `*${c.replace(/\s*[?:]\s*$/, "")}* : ${estTel(c) && /^\d{7}$/.test(v) ? `0${v}` : v}`);
-            btnFiche.href = lienFiche([bonjour(x.nom), "", "*Ma fiche*", ...lignes, ...(x.photo ? ["", "Je vous envoie ma photo juste après."] : [])]);
-            if (!x.photo) { texte.textContent = `Dossier ${f}. Envoyez votre fiche au ${joliTel(num)}.`; return; }
-            // la photo, prête à partager
-            const [entete, b64] = x.photo.split(",");
-            const type = (entete.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
-            const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-            const fichier = new File([octets], `Photo ${f}.${type === "image/png" ? "png" : "jpg"}`, { type });
-            figure.querySelector("img").src = URL.createObjectURL(fichier);
-            figure.hidden = false;
-            note.hidden = false;
-            if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
-              btnPhoto.hidden = false;
-              // fichier seul : avec un texte en plus, WhatsApp sur iPhone peut ne garder que le texte
-              btnPhoto.addEventListener("click", () => { navigator.share({ files: [fichier] }).catch(() => {}); });
-            } else {
-              const a = document.createElement("a");
-              a.className = "btn btn-primaire"; a.href = figure.querySelector("img").src; a.download = fichier.name; a.textContent = "Enregistrer ma photo";
-              btnPhoto.replaceWith(a);
-              note.textContent = `Puis envoyez-la dans la conversation avec le ${joliTel(num)}.`;
-            }
+            bouton.href = lien([bonjour(x.nom), "", "*Ma fiche*", ...lignes, "", "Je vous envoie ma photo juste après."]);
           })
-          .catch(() => {});
+          .catch(() => {})
+          .finally(pret);
       }
     }
   }
@@ -478,7 +463,9 @@
               const suite = zoneFiche.dataset.suite || "";
               if (x.type === "inscription" && r.statut === "Validé" && suite) {
                 texteWa = `Bonjour${x.nom ? ` ${x.nom}` : ""}, ici Éveil Visuel.\nBonne nouvelle : votre candidature (dossier ${dossierF}) est validée !\n\n`
-                  + `Pour la suite, écrivez au ${joliTel(suite)}. Touchez ce lien, votre message est déjà prêt :\n${location.origin}/suite?f=${dossierF}&k=${cleF}`;
+                  + `Pour être guidé(e) dans les prochaines étapes, écrivez au ${joliTel(suite)} en touchant ce lien (votre message est déjà prêt) :\n`
+                  + `${location.origin}/suite?f=${dossierF}&k=${cleF}\n\n`
+                  + "Envoyez-lui aussi la même photo que celle de votre demande sur le site : elle est nécessaire pour continuer.";
               }
               // numéro du candidat : retrouvé sur la fiche (0 remis si Google Sheets l'a enlevé) ; sinon on choisit la conversation dans WhatsApp
               let lienWa = "", sansNumero = false;

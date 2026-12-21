@@ -1158,6 +1158,4 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
 .suite .fiche-texte { font-size: 15px; color: var(--texte); max-width: 42ch; }
 .suite .btn-whatsapp { margin-top: 6px; }
 .suite .btn { width: 100%; max-width: 420px; }
-.suite-photo { margin: 6px 0 0; width: 132px; border-radius: 16px; overflow: hidden; border: 1px solid var(--ligne); }
-.suite-photo img { display: block; width: 100%; height: auto; }
-.suite-note { font-size: 13.5px !important; color: var(--doux) !important; }
+.suite .btn-whatsapp.en-attente { opacity: .55; pointer-events: none; }
