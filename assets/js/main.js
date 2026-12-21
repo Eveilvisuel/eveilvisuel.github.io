@@ -372,10 +372,10 @@
   };
 
   // Fiche courte du candidat, pour le message qu'il envoie au deuxième numéro (le lien WhatsApp reste aussi court que possible)
-  const INTITULES = [[/^je souhaite/i, "Souhait"], [/^nom/i, ""], [/^ville/i, "Ville"], [/whatsapp|t[ée]l[ée]phone/i, "WhatsApp"],
+  const INTITULES = [[/^je souhaite/i, ""], [/^nom/i, ""], [/^ville/i, "Ville"], [/whatsapp|t[ée]l[ée]phone/i, ""],   // souhait et numéro : le 2e numéro les a déjà
     [/cam[ée]ra/i, "Expérience"], [/^pourquoi/i, "Motivation"], [/^accord pour la photo/i, ""], [/^accord d.un parent/i, "Accord parent"]];
   const ficheCourte = (champs, nom, dossier) => [
-    `Bonjour, je suis ${nom || "candidat ou candidate"}, dossier ${dossier}, candidature validée par Éveil Visuel.`,
+    `Bonjour, je suis ${nom || "candidat ou candidate"}, dossier ${dossier} validé par Éveil Visuel.`,
     ...champs.map(([c, v]) => {
       const regle = INTITULES.find(([m]) => m.test(c));
       const intitule = regle ? regle[1] : c.replace(/\s*[?:]\s*$/, "");
