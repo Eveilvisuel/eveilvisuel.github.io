@@ -268,16 +268,111 @@
     return Promise.allSettled(envois);
   }
 
+  // ---------------- Registre des demandes (script Google de l'association : Google Sheets + Drive)
+  const registre = document.body.dataset.registre || "";
+  // Libellé d'une question : son <label> ou la légende de son groupe, sans l'étoile ni les précisions
+  const libelle = (el) => {
+    const l = (el.id && el.form.querySelector(`label[for="${el.id}"]`)) || el.closest("fieldset")?.querySelector("legend");
+    if (!l) return el.name;
+    const copie = l.cloneNode(true);
+    copie.querySelectorAll("small, .requis").forEach((x) => x.remove());
+    return copie.textContent.replace(/\s+/g, " ").trim();
+  };
+  function champsDemande(formulaire, d) {
+    const vus = new Set(), champs = [];
+    [...formulaire.elements].forEach((el) => {
+      if (!el.name || vus.has(el.name) || el.disabled || ["canal", "media", "site_web"].includes(el.name)) return;
+      vus.add(el.name);
+      if (el.name === "accord_photo") return champs.push(["Accord pour la photo", d.get(el.name) ? "Oui" : ""]);
+      if (el.name === "accord_parent") return champs.push(["Accord d’un parent", d.get(el.name) ? "Oui" : ""]);
+      champs.push([libelle(el), d.getAll(el.name).filter((v) => typeof v === "string").join(", ").trim()]);
+    });
+    return champs.filter((c) => c[1]);
+  }
+  const lireBase64 = (blob) => new Promise((ok, ko) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).split(",")[1]);
+    r.onerror = () => ko(r.error);
+    r.readAsDataURL(blob);
+  });
+  // Photo allégée sur le téléphone avant l'envoi (1600 px, JPEG) : rapide même avec une petite connexion
+  async function preparerPhoto(f) {
+    try {
+      const url = URL.createObjectURL(f), img = new Image();
+      img.src = url; await img.decode();
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.85));
+      return blob ? { blob, type: "image/jpeg" } : { blob: f, type: f.type };
+    } catch { return { blob: f, type: f.type || "image/jpeg" }; }
+  }
+  async function enregistrerDemande(formulaire, d, fichier, piege) {
+    const demande = { type: formulaire.dataset.type, champs: champsDemande(formulaire, d), piege: piege || "" };
+    if (fichier) {
+      const prep = await preparerPhoto(fichier);
+      demande.fichier = { type: prep.type, donnees: await lireBase64(prep.blob) };
+    }
+    const reponse = await fetch(registre, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(demande) });
+    const r = await reponse.json();
+    if (!r.ok) throw new Error(r.erreur || "registre");
+    return r;
+  }
+  // Aperçu de la photo choisie (les vidéos sont refusées)
+  function controlerMedia(input) {
+    const zone = input.form.querySelector(".apercu-media"), f = input.files[0];
+    const texte = input.closest(".depot").querySelector(".depot-texte");
+    input.setCustomValidity("");
+    zone.replaceChildren(); zone.hidden = !f;
+    texte.textContent = f ? "Changer de photo" : "Ajouter ma photo";
+    if (!f) return;
+    if (f.type.startsWith("image/") || !f.type) {
+      const img = document.createElement("img"); img.src = URL.createObjectURL(f); img.alt = "Votre photo"; zone.append(img);
+    } else {
+      input.setCustomValidity("Choisissez une photo (pas de vidéo).");
+    }
+    afficherErreurMedia(zone, input);
+  }
+  function afficherErreurMedia(zone, input) {
+    zone.querySelector(".erreur-media")?.remove();
+    if (input.validationMessage && !input.validity.valueMissing) {
+      const p = document.createElement("p"); p.className = "erreur-media"; p.textContent = input.validationMessage; zone.append(p);
+    }
+  }
+  // Pendant l'envoi : boutons bloqués et barre d'attente
+  function afficherEnvoi(formulaire, fichier) {
+    const boutons = [...formulaire.querySelectorAll('button[type="submit"]')];
+    boutons.forEach((b) => { b.disabled = true; });
+    const bloc = document.createElement("div");
+    bloc.className = "envoi-attente";
+    bloc.innerHTML = `<div class="envoi-barre"><i></i></div><p>${fichier ? "Envoi de votre photo…" : "Enregistrement de votre demande…"}</p>`;
+    const envoi = formulaire.querySelector(".envoi") || formulaire;
+    envoi.append(bloc);
+    const debut = Date.now();
+    const minuteur = setInterval(() => {
+      const s = Math.round((Date.now() - debut) / 1000);
+      if (s >= 5) bloc.querySelector("p").textContent = `Envoi en cours… ${s} s. Gardez cette page ouverte.`;
+    }, 1000);
+    return { fin: () => { clearInterval(minuteur); bloc.remove(); boutons.forEach((b) => { b.disabled = false; }); } };
+  }
+
   const tactile = window.matchMedia("(pointer: coarse)").matches;
   document.querySelectorAll("form.formulaire-wa").forEach((formulaire) => {
     const merci = formulaire.closest(".carte-formulaire").querySelector(".merci");
     const erreur = formulaire.querySelector(".erreur-formulaire");
     // Champs qui n'apparaissent que pour certains choix (ex. : montant si « Argent »)
     const conditionnels = [...formulaire.querySelectorAll("[data-si]")];
+    const mineurs = [...formulaire.querySelectorAll(".si-mineur")];
+    const activer = (c, visible) => { c.hidden = !visible; c.querySelectorAll("input, textarea, select").forEach((i) => { i.disabled = !visible; }); };
     const majConditions = () => {
       const d = new FormData(formulaire);
-      conditionnels.forEach((c) => { c.hidden = !c.dataset.si.split("|").includes(d.get(c.dataset.siChamp) || ""); });
+      conditionnels.forEach((c) => activer(c, c.dataset.si.split("|").includes(d.get(c.dataset.siChamp) || "")));
+      const age = Number(d.get("age"));
+      mineurs.forEach((c) => activer(c, registre && age > 0 && age < 18));
     };
+    formulaire.addEventListener("input", (e) => { if (e.target.name === "age") majConditions(); });
     // Groupes de cases à cocher dont au moins une est obligatoire
     const groupes = [...formulaire.querySelectorAll("[data-groupe-requis]")];
     const majGroupes = () => groupes.forEach((g) => {
@@ -289,8 +384,10 @@
     formulaire.addEventListener("input", () => { if (!erreur.hidden && formulaire.checkValidity()) erreur.hidden = true; });
     formulaire.addEventListener("change", () => { if (!erreur.hidden && formulaire.checkValidity()) erreur.hidden = true; });
     majConditions(); majGroupes();
+    const media = formulaire.querySelector('input[name="media"]');
+    if (media) media.addEventListener("change", () => controlerMedia(media));
 
-    formulaire.addEventListener("submit", (ev) => {
+    formulaire.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       majGroupes();
       formulaire.classList.add("verifie");
@@ -304,15 +401,30 @@
       const d = new FormData(formulaire);
       const val = (n) => (d.get(n) || "").toString().trim();
       const liste = (n) => d.getAll(n).join(", ");
-      const message = [...redacteurs[formulaire.dataset.type](val, liste), "", "Envoyé depuis le site d’Éveil Visuel."].join("\n");
+      const corps = redacteurs[formulaire.dataset.type](val, liste);
+      // Registre de l'association : la demande (et la photo) est enregistrée avant d'ouvrir WhatsApp
+      let dossier = null, envoiRate = false;
+      const fichier = media && !media.disabled && media.files[0];
+      if (registre) {
+        const suivi = afficherEnvoi(formulaire, fichier);
+        try { dossier = await enregistrerDemande(formulaire, d, fichier, val("site_web")); }
+        catch (e) { envoiRate = true; }
+        suivi.fin();
+      }
+      if (dossier && dossier.dossier) corps.unshift(`*Dossier ${dossier.dossier}*`, "");
+      if (dossier && dossier.fiche) corps.push("", `${fichier ? "Ma fiche (photo et informations)" : "Ma fiche"} : ${dossier.fiche}`);
+      if (envoiRate && fichier) corps.push("", "Je vous envoie ma photo juste après ce message.");
+      const message = [...corps, "", "Envoyé depuis le site d’Éveil Visuel."].join("\n");
       const wa = `https://wa.me/${formulaire.dataset.whatsapp}?text=${encodeURIComponent(message)}`;
       const mail = `mailto:${formulaire.dataset.email}?subject=${encodeURIComponent(formulaire.dataset.sujet)}&body=${encodeURIComponent(message.replace(/\*/g, ""))}`;
       const parMail = ev.submitter && ev.submitter.value === "email";
 
       merci.dataset.canal = parMail ? "email" : "whatsapp";
-      merci.querySelector(".merci-texte").textContent = parMail
-        ? "Votre messagerie s’est ouverte avec votre message déjà écrit. Appuyez sur Envoyer, et joignez vos documents si vous en avez."
-        : "WhatsApp s’est ouvert avec votre message déjà écrit. Appuyez sur Envoyer pour nous le faire parvenir.";
+      merci.querySelector(".merci-texte").textContent = (dossier && dossier.dossier ? `Votre demande est enregistrée sous le numéro ${dossier.dossier}. ` : "")
+        + (parMail
+          ? "Votre messagerie s’est ouverte avec votre message déjà écrit. Appuyez sur Envoyer, et joignez vos documents si vous en avez."
+          : "WhatsApp s’est ouvert avec votre message déjà écrit. Appuyez sur Envoyer pour nous le faire parvenir.")
+        + (envoiRate && fichier ? " Votre photo n’a pas pu partir : envoyez-la dans la conversation." : "");
       const principal = merci.querySelector('[data-lien="principal"]');
       const autre = merci.querySelector('[data-lien="autre"]');
       principal.href = parMail ? mail : wa;

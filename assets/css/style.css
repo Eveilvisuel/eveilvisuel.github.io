@@ -1099,3 +1099,23 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
   .premier-film-titre { aspect-ratio: auto; min-height: 300px; }
   .premier-film-texte { padding: 34px; }
 }
+
+
+/* Inscription : photo ou vidéo du candidat (registre des demandes) */
+.etiquette-champ { font-size: 14px; font-weight: 700; color: #fff; }
+.depot { position: relative; display: grid; gap: 4px; justify-items: center; padding: 22px 16px; border-radius: 16px; border: 1.5px dashed rgba(242, 139, 28, .55);
+  background: rgba(242, 139, 28, .06); text-align: center; cursor: pointer; transition: border-color .25s, background .25s; }
+.depot:hover, .depot:focus-within { border-color: var(--orange); background: rgba(242, 139, 28, .1); }
+.depot input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; opacity: 0; cursor: pointer; }
+.depot-texte { font-size: 15px; font-weight: 800; color: var(--orange); }
+.depot-aide { font-size: 12.5px; font-weight: 500; color: var(--doux); }
+.formulaire.verifie .depot:has(input:invalid) { border-color: #ff7a6b; }
+.apercu-media { display: grid; gap: 8px; }
+.apercu-media img, .apercu-media video { display: block; width: 100%; max-height: 360px; object-fit: contain; border-radius: 14px; background: #000; }
+.erreur-media { margin: 0; color: #ff9a8a; font-size: 13.5px; font-weight: 600; }
+.piege { position: absolute !important; left: -9999px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; }
+.envoi-attente { display: grid; gap: 8px; margin-top: 14px; }
+.envoi-attente p { margin: 0; font-size: 13.5px; color: var(--doux); }
+.envoi-barre { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.envoi-barre i { display: block; width: 40%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--orange), var(--ciel)); animation: attente 1.3s ease-in-out infinite; }
+@keyframes attente { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
