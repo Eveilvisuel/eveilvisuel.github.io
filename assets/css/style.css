@@ -1144,7 +1144,9 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
 .fiche-equipe .boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fiche-retour { margin: 0; font-size: 14px; }
 .fiche-retour.erreur { color: #ff9a8a; }
-.btn-whatsapp { justify-content: center; background: #25D366; color: #06220f; border-color: transparent; text-align: center; }
+.btn-whatsapp { justify-content: center; background: #25D366; color: #06220f; border-color: transparent; text-align: center; white-space: normal; min-height: 54px; padding: 10px 22px; line-height: 1.25; font-size: 15px; }
+.fiche-equipe > * { min-width: 0; }
+.fiche-deja { color: var(--texte); }
 
 /* Après l'enregistrement : le bouton qui ouvre WhatsApp est l'action principale, bien visible */
 .merci.a-toucher [data-lien="principal"] { min-height: 58px; padding: 0 34px; font-size: 17px; }

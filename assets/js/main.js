@@ -390,7 +390,14 @@
         const retour = el("p", "fiche-retour");
         const envoyer = el("a", "btn btn-whatsapp", "Envoyer le message au candidat sur WhatsApp");
         envoyer.target = "_blank"; envoyer.rel = "noopener"; envoyer.hidden = true;
-        equipe.append(el("p", "fiche-texte", "Réservé à l’équipe : tapez le code pour valider ou refuser cette demande."), code, boutons, retour, envoyer);
+        equipe.append(el("p", "fiche-texte", x.type === "inscription"
+          ? "Réservé à l’équipe : tapez le code, puis touchez Valider ou Refuser. Un bouton vert prépare alors le message pour le candidat."
+          : "Réservé à l’équipe : tapez le code pour valider ou refuser cette demande."));
+        // statut déjà changé (sur la fiche ou dans le classeur) : on peut toujours envoyer ou renvoyer le message
+        if (x.type === "inscription" && x.statut !== "À voir") {
+          equipe.append(el("p", "fiche-texte fiche-deja", `Statut actuel : « ${x.statut} ». Pour envoyer ou renvoyer le message au candidat, tapez le code et touchez de nouveau ${x.statut === "Refusé" ? "Refuser" : "Valider"}.`));
+        }
+        equipe.append(code, boutons, retour, envoyer);
         morceaux.push(equipe);
         zoneFiche.replaceChildren(...morceaux);
         const decider = (s) => {
@@ -402,8 +409,16 @@
               if (!r.ok) throw new Error(r.erreur || "Erreur");
               statut.textContent = r.statut;
               statut.className = `fiche-statut s-${r.statut === "Validé" ? "ok" : "non"}`;
-              retour.textContent = r.wa ? "C’est noté. Touchez le bouton vert pour envoyer le message au candidat." : `C’est noté : statut « ${r.statut} ».`;
-              if (r.wa) { envoyer.href = r.wa; envoyer.hidden = false; }
+              // numéro du candidat non reconnu : WhatsApp s'ouvre avec le message, l'équipe choisit la conversation
+              const sansNumero = !r.wa && !!r.texte;
+              const lienWa = r.wa || (sansNumero ? `https://wa.me/?text=${encodeURIComponent(r.texte)}` : "");
+              retour.textContent = !lienWa ? `C’est noté : statut « ${r.statut} ».`
+                : sansNumero ? "C’est noté. Le numéro du candidat n’a pas été reconnu : touchez le bouton vert, puis choisissez sa conversation dans WhatsApp."
+                : "C’est noté. Touchez le bouton vert pour envoyer le message au candidat.";
+              if (lienWa) {
+                envoyer.href = lienWa; envoyer.hidden = false;
+                envoyer.scrollIntoView({ block: "center", behavior: "smooth" });
+              }
             })
             .catch((e) => { retour.className = "fiche-retour erreur"; retour.textContent = e.message || "La connexion n’a pas abouti. Réessayez."; })
             .finally(() => { [valider, refuser].forEach((b) => { b.disabled = false; }); });
