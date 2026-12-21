@@ -1119,3 +1119,29 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
 .envoi-barre { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .envoi-barre i { display: block; width: 40%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--orange), var(--ciel)); animation: attente 1.3s ease-in-out infinite; }
 @keyframes attente { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+
+/* Fiche d'une demande (lien envoyé sur WhatsApp) */
+.fiche-bloc { padding-top: calc(var(--entete) + 26px); }
+.fiche-conteneur { max-width: 640px; }
+.fiche-demande { display: grid; gap: 18px; min-width: 0; }
+.fiche-attente { color: var(--doux); }
+.fiche-tete { display: grid; gap: 6px; justify-items: start; }
+.fiche-nom { margin: 2px 0 0; font-size: clamp(24px, 6vw, 34px); font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+.fiche-texte { margin: 0; color: var(--doux); font-size: 14px; }
+.fiche-statut { margin-top: 4px; padding: 5px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 800; background: rgba(255, 255, 255, .08); }
+.fiche-statut.s-ok { background: #1f7a3f; }
+.fiche-statut.s-non { background: #7a2a1f; }
+.fiche-photo { margin: 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--ligne); background: #000; }
+.fiche-photo img { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
+.fiche-champs { display: grid; gap: 10px; margin: 0; }
+.fiche-champ { padding: 12px 16px; border-radius: 14px; border: 1px solid var(--ligne); background: var(--carte); }
+.fiche-champ dt { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
+.fiche-champ dd { margin: 3px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fiche-equipe { display: grid; gap: 12px; margin-top: 8px; padding: 18px; border-radius: 18px; border: 1px solid rgba(242, 139, 28, .45); background: rgba(242, 139, 28, .06); }
+.fiche-equipe input { width: 100%; min-height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); color: #fff; font: 700 17px "Montserrat", sans-serif; letter-spacing: .2em; }
+.fiche-equipe input:focus { outline: none; border-color: var(--orange); }
+.fiche-equipe .boutons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fiche-retour { margin: 0; font-size: 14px; }
+.fiche-retour.erreur { color: #ff9a8a; }
+.btn-whatsapp { justify-content: center; background: #25D366; color: #06220f; border-color: transparent; text-align: center; }

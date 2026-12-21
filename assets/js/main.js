@@ -358,6 +358,62 @@
     return { fin: () => { clearInterval(minuteur); bloc.remove(); boutons.forEach((b) => { b.disabled = false; }); } };
   }
 
+  // Fiche d'une demande (eveilvisuel.com/fiche?f=EV-0042&k=…) : informations et photo demandées au registre ;
+  // l'équipe valide ou refuse avec son code, puis envoie le message prêt au candidat.
+  const zoneFiche = document.getElementById("fiche");
+  if (zoneFiche && registre) {
+    const q = new URLSearchParams(location.search), dossierF = q.get("f") || "", cleF = q.get("k") || "";
+    const el = (tag, classe, texte) => { const x = document.createElement(tag); if (classe) x.className = classe; if (texte != null) x.textContent = texte; return x; };
+    const introuvable = () => zoneFiche.replaceChildren(el("span", "kicker", "Éveil Visuel"), el("h1", "fiche-nom", "Fiche introuvable"),
+      el("p", "fiche-texte", "Ce lien n’est pas valide ou la demande a été supprimée."));
+    if (!/^EV-\d{4,}$/.test(dossierF) || !/^[0-9a-f]{16}$/.test(cleF)) introuvable();
+    else fetch(`${registre}?api=fiche&f=${encodeURIComponent(dossierF)}&k=${encodeURIComponent(cleF)}`, { credentials: "omit" })
+      .then((r) => r.json()).then((x) => {
+        if (!x.ok) return introuvable();
+        const statut = el("span", `fiche-statut s-${x.statut === "Validé" ? "ok" : x.statut === "Refusé" ? "non" : "attente"}`, x.statut);
+        const tete = el("div", "fiche-tete");
+        tete.append(el("span", "kicker", `Éveil Visuel · ${x.categorie}`), el("h1", "fiche-nom", x.nom || `Dossier ${x.dossier}`),
+          el("p", "fiche-texte", `Dossier ${x.dossier}${x.recue ? ` · reçu le ${x.recue}` : ""}`), statut);
+        const morceaux = [tete];
+        if (x.photo) { const f = el("figure", "fiche-photo"); const img = el("img"); img.src = x.photo; img.alt = `Photo de ${x.nom || "la personne"}`; f.append(img); morceaux.push(f); }
+        const dl = el("dl", "fiche-champs");
+        x.champs.forEach(([k, v]) => { const d = el("div", "fiche-champ"); d.append(el("dt", "", k), el("dd", "", v)); dl.append(d); });
+        morceaux.push(dl);
+        // réservé à l'équipe
+        const equipe = el("section", "fiche-equipe");
+        const code = el("input"); code.type = "password"; code.inputMode = "numeric"; code.autocomplete = "off"; code.placeholder = "Code de l’équipe";
+        code.setAttribute("aria-label", "Code de l’équipe");
+        const boutons = el("div", "boutons");
+        const valider = el("button", "btn btn-primaire", "Valider"), refuser = el("button", "btn btn-verre", "Refuser");
+        valider.type = refuser.type = "button";
+        boutons.append(valider, refuser);
+        const retour = el("p", "fiche-retour");
+        const envoyer = el("a", "btn btn-whatsapp", "Envoyer le message au candidat sur WhatsApp");
+        envoyer.target = "_blank"; envoyer.rel = "noopener"; envoyer.hidden = true;
+        equipe.append(el("p", "fiche-texte", "Réservé à l’équipe : tapez le code pour valider ou refuser cette demande."), code, boutons, retour, envoyer);
+        morceaux.push(equipe);
+        zoneFiche.replaceChildren(...morceaux);
+        const decider = (s) => {
+          retour.className = "fiche-retour"; retour.textContent = "Un instant…"; envoyer.hidden = true;
+          [valider, refuser].forEach((b) => { b.disabled = true; });
+          fetch(registre, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "decider", dossier: dossierF, cle: cleF, code: code.value, statut: s }) })
+            .then((r) => r.json()).then((r) => {
+              if (!r.ok) throw new Error(r.erreur || "Erreur");
+              statut.textContent = r.statut;
+              statut.className = `fiche-statut s-${r.statut === "Validé" ? "ok" : "non"}`;
+              retour.textContent = r.wa ? "C’est noté. Touchez le bouton vert pour envoyer le message au candidat." : `C’est noté : statut « ${r.statut} ».`;
+              if (r.wa) { envoyer.href = r.wa; envoyer.hidden = false; }
+            })
+            .catch((e) => { retour.className = "fiche-retour erreur"; retour.textContent = e.message || "La connexion n’a pas abouti. Réessayez."; })
+            .finally(() => { [valider, refuser].forEach((b) => { b.disabled = false; }); });
+        };
+        valider.addEventListener("click", () => decider("Validé"));
+        refuser.addEventListener("click", () => decider("Refusé"));
+      })
+      .catch(() => { zoneFiche.replaceChildren(el("h1", "fiche-nom", "Connexion impossible"), el("p", "fiche-texte", "Vérifiez votre connexion, puis rechargez la page.")); });
+  }
+
   const tactile = window.matchMedia("(pointer: coarse)").matches;
   document.querySelectorAll("form.formulaire-wa").forEach((formulaire) => {
     const merci = formulaire.closest(".carte-formulaire").querySelector(".merci");
