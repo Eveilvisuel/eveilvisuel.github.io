@@ -475,16 +475,25 @@
       const mail = `mailto:${formulaire.dataset.email}?subject=${encodeURIComponent(formulaire.dataset.sujet)}&body=${encodeURIComponent(message.replace(/\*/g, ""))}`;
       const parMail = ev.submitter && ev.submitter.value === "email";
 
+      // Après l'attente du registre, le téléphone ne compte plus l'envoi comme un toucher : l'iPhone afficherait la page web
+      // de WhatsApp au lieu d'ouvrir l'appli. La personne touche donc elle-même le bouton qui ouvre WhatsApp (ou l'e-mail).
+      const aToucher = !!registre;
+      const geste = tactile ? "Touchez" : "Cliquez sur";
       merci.dataset.canal = parMail ? "email" : "whatsapp";
+      merci.classList.toggle("a-toucher", aToucher);
       merci.querySelector(".merci-texte").textContent = (dossier && dossier.dossier ? `Votre demande est enregistrée sous le numéro ${dossier.dossier}. ` : "")
-        + (parMail
-          ? "Votre messagerie s’est ouverte avec votre message déjà écrit. Appuyez sur Envoyer, et joignez vos documents si vous en avez."
-          : "WhatsApp s’est ouvert avec votre message déjà écrit. Appuyez sur Envoyer pour nous le faire parvenir.")
+        + (aToucher
+          ? (parMail
+            ? `${geste} le bouton ci-dessous : votre messagerie s’ouvre avec votre message déjà écrit. Appuyez sur Envoyer, et joignez vos documents si vous en avez.`
+            : `${geste} le bouton ci-dessous : WhatsApp s’ouvre avec votre message déjà écrit. Il ne reste qu’à appuyer sur Envoyer.`)
+          : (parMail
+            ? "Votre messagerie s’est ouverte avec votre message déjà écrit. Appuyez sur Envoyer, et joignez vos documents si vous en avez."
+            : "WhatsApp s’est ouvert avec votre message déjà écrit. Appuyez sur Envoyer pour nous le faire parvenir."))
         + (envoiRate && fichier ? " Votre photo n’a pas pu partir : envoyez-la dans la conversation." : "");
       const principal = merci.querySelector('[data-lien="principal"]');
       const autre = merci.querySelector('[data-lien="autre"]');
       principal.href = parMail ? mail : wa;
-      principal.textContent = parMail ? "Rouvrir l’e-mail" : "Rouvrir WhatsApp";
+      principal.textContent = aToucher ? (parMail ? "Ouvrir l’e-mail" : "Ouvrir WhatsApp") : (parMail ? "Rouvrir l’e-mail" : "Rouvrir WhatsApp");
       autre.href = parMail ? wa : mail;
       autre.textContent = parMail ? "Envoyer plutôt sur WhatsApp" : "Envoyer plutôt par e-mail";
       [principal, autre].forEach((a) => { if (a.href.startsWith("https:")) a.target = "_blank"; else a.removeAttribute("target"); });
@@ -509,6 +518,7 @@
       merci.scrollIntoView({ block: "center" });
       // E-mail : la messagerie s'ouvre. WhatsApp : l'application sur téléphone, WhatsApp Web sur ordinateur.
       // Si une copie ou un avis de don part, on lui laisse jusqu'à 3 secondes avant de quitter la page.
+      if (aToucher) return;   // la personne touche « Ouvrir WhatsApp »
       if (parMail || tactile) {
         const partir = () => { window.location.href = parMail ? mail : wa; };
         const delai = (ms) => new Promise((r) => setTimeout(r, ms));
