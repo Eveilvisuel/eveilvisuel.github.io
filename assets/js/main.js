@@ -371,6 +371,21 @@
     return n.length >= 10 ? n : "";
   };
 
+  // Fiche courte du candidat, pour le message qu'il envoie au deuxième numéro (le lien WhatsApp reste aussi court que possible)
+  const INTITULES = [[/^je souhaite/i, "Souhait"], [/^nom/i, ""], [/^ville/i, "Ville"], [/whatsapp|t[ée]l[ée]phone/i, "WhatsApp"],
+    [/cam[ée]ra/i, "Expérience"], [/^pourquoi/i, "Motivation"], [/^accord pour la photo/i, ""], [/^accord d.un parent/i, "Accord parent"]];
+  const ficheCourte = (champs, nom, dossier) => [
+    `Bonjour, je suis ${nom || "candidat ou candidate"}, dossier ${dossier}, candidature validée par Éveil Visuel.`,
+    ...champs.map(([c, v]) => {
+      const regle = INTITULES.find(([m]) => m.test(c));
+      const intitule = regle ? regle[1] : c.replace(/\s*[?:]\s*$/, "");
+      return intitule ? `${intitule} : ${estTel(c) && /^\d{7}$/.test(v) ? `0${v}` : v}` : "";
+    }).filter(Boolean),
+    "Je vous envoie ma photo.",
+  ].join("\n");
+  // encodage pour un lien wa.me : parenthèses, apostrophes et points d'exclamation compris (sinon WhatsApp peut couper le lien)
+  const encoderWa = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+
   // Lien court du candidat validé (eveilvisuel.com/suite?f=EV-0042&k=…) : un seul bouton ouvre WhatsApp vers le deuxième numéro,
   // avec la fiche du candidat déjà écrite en texte. La photo, il l'envoie lui-même ensuite (le message de validation le lui demande).
   const zoneSuite = document.getElementById("suite");
@@ -439,10 +454,7 @@
         const retour = el("p", "fiche-retour");
         const envoyer = el("a", "btn btn-whatsapp", "Envoyer le message au candidat sur WhatsApp");
         envoyer.target = "_blank"; envoyer.rel = "noopener"; envoyer.hidden = true;
-        // candidature validée : la fiche en texte part aussi au deuxième numéro (il n'a pas accès au site)
         const suite = zoneFiche.dataset.suite || "";
-        const envoyerSuite = el("a", "btn btn-verre", suite ? `Envoyer la fiche au ${joliTel(suite)}` : "");
-        envoyerSuite.target = "_blank"; envoyerSuite.rel = "noopener"; envoyerSuite.hidden = true;
         equipe.append(el("p", "fiche-texte", x.type === "inscription"
           ? "Réservé à l’équipe : tapez le code, puis touchez Valider ou Refuser. Un bouton vert prépare alors le message pour le candidat."
           : "Réservé à l’équipe : tapez le code pour valider ou refuser cette demande."));
@@ -450,11 +462,11 @@
         if (x.type === "inscription" && x.statut !== "À voir") {
           equipe.append(el("p", "fiche-texte fiche-deja", `Statut actuel : « ${x.statut} ». Pour envoyer ou renvoyer le message au candidat, tapez le code et touchez de nouveau ${x.statut === "Refusé" ? "Refuser" : "Valider"}.`));
         }
-        equipe.append(code, boutons, retour, envoyer, envoyerSuite);
+        equipe.append(code, boutons, retour, envoyer);
         morceaux.push(equipe);
         zoneFiche.replaceChildren(...morceaux);
         const decider = (s) => {
-          retour.className = "fiche-retour"; retour.textContent = "Un instant…"; envoyer.hidden = true; envoyerSuite.hidden = true;
+          retour.className = "fiche-retour"; retour.textContent = "Un instant…"; envoyer.hidden = true;
           [valider, refuser].forEach((b) => { b.disabled = true; });
           fetch(registre, { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" },
             body: JSON.stringify({ action: "decider", dossier: dossierF, cle: cleF, code: code.value, statut: s }) })
@@ -462,19 +474,14 @@
               if (!r.ok) throw new Error(r.erreur || "Erreur");
               statut.textContent = r.statut;
               statut.className = `fiche-statut s-${r.statut === "Validé" ? "ok" : "non"}`;
-              // Candidature validée : lien WhatsApp direct vers le deuxième numéro, court (message pré-écrit réduit au dossier)
+              // Candidature validée : le lien (en fin de message) ouvre directement WhatsApp vers le deuxième numéro,
+              // avec la fiche du candidat déjà écrite dans son message
               let texteWa = r.texte || "";
-              const valide = x.type === "inscription" && r.statut === "Validé" && suite;
-              if (valide) {
+              if (x.type === "inscription" && r.statut === "Validé" && suite) {
                 texteWa = `Bonjour${x.nom ? ` ${x.nom}` : ""}, ici Éveil Visuel.\nBonne nouvelle : votre candidature (dossier ${dossierF}) est validée !\n\n`
-                  + `Pour être guidé(e) dans les prochaines étapes, écrivez au ${joliTel(suite)} en touchant ce lien :\n`
-                  + `https://wa.me/${suite}?text=${encodeURIComponent(`Bonjour - dossier ${dossierF}`)}\n\n`
-                  + "Envoyez-lui aussi la même photo que celle de votre demande sur le site : elle est nécessaire pour continuer.";
-                const lignes = x.champs.filter(([c]) => !/^accord pour la photo/i.test(c))
-                  .map(([c, v]) => `*${c.replace(/\s*[?:]\s*$/, "")}* : ${estTel(c) && /^\d{7}$/.test(v) ? `0${v}` : v}`);
-                envoyerSuite.href = `https://wa.me/${suite}?text=${encodeURIComponent([
-                  `Bonjour, ici Éveil Visuel. Nouvelle candidature validée (dossier ${dossierF}) : ${x.nom || "la personne"} va vous écrire avec sa photo pour être guidé(e) dans les prochaines étapes.`,
-                  "", "*Sa fiche*", ...lignes].join("\n"))}`;
+                  + `Pour être guidé(e) dans les prochaines étapes, écrivez au ${joliTel(suite)} : touchez le lien ci-dessous, votre fiche est déjà écrite dans le message. `
+                  + "Envoyez-lui aussi la même photo que celle de votre demande sur le site, elle est nécessaire pour continuer.\n\n"
+                  + `https://wa.me/${suite}?text=${encoderWa(ficheCourte(x.champs, x.nom, dossierF))}`;
               }
               // numéro du candidat : retrouvé sur la fiche (0 remis si Google Sheets l'a enlevé) ; sinon on choisit la conversation dans WhatsApp
               let lienWa = "", sansNumero = false;
@@ -489,10 +496,6 @@
               if (lienWa) {
                 envoyer.href = lienWa; envoyer.hidden = false;
                 envoyer.scrollIntoView({ block: "center", behavior: "smooth" });
-              }
-              if (valide) {
-                envoyerSuite.hidden = false;
-                retour.textContent += ` Puis touchez « Envoyer la fiche » pour la transmettre au ${joliTel(suite)}.`;
               }
             })
             .catch((e) => { retour.className = "fiche-retour erreur"; retour.textContent = e.message || "La connexion n’a pas abouti. Réessayez."; })
