@@ -1085,3 +1085,17 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
   .recherche-corps { padding: 16px 18px 20px; }
 }
 @media (min-width: 1280px) { .entete-droite .recherche-btn { margin-left: 2px; } }
+
+/* Un film par acteur : le premier film du programme (sans photo, le titre en grand comme sur l'actualité) */
+.premier-film { display: grid; overflow: hidden; border-radius: 24px; border: 1px solid var(--ligne); background: var(--carte); }
+.premier-film-titre { display: grid; place-items: center; aspect-ratio: 16 / 9; color: #fff;
+  background: radial-gradient(120% 120% at 100% 0%, rgba(91, 181, 249, .34), transparent 60%), radial-gradient(120% 120% at 0% 100%, rgba(242, 139, 28, .3), transparent 60%), var(--nuit-2); }
+.premier-film-titre .bh { width: 58% !important; }
+.premier-film-texte { display: grid; justify-items: start; align-content: center; gap: 10px; padding: 22px 22px 26px; }
+.premier-film-texte h3 { margin: 4px 0 0; font-size: clamp(18px, 2.2vw, 24px); font-weight: 800; line-height: 1.25; }
+.premier-film-texte p { color: var(--doux); font-size: 14.5px; }
+@media (min-width: 800px) {
+  .premier-film { grid-template-columns: 1.15fr 1fr; }
+  .premier-film-titre { aspect-ratio: auto; min-height: 300px; }
+  .premier-film-texte { padding: 34px; }
+}
