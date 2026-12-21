@@ -1151,3 +1151,13 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
 /* Après l'enregistrement : le bouton qui ouvre WhatsApp est l'action principale, bien visible */
 .merci.a-toucher [data-lien="principal"] { min-height: 58px; padding: 0 34px; font-size: 17px; }
 .merci.a-toucher .boutons { flex-direction: column; align-items: center; }
+
+/* Page /suite (candidat validé) */
+.suite .titre { margin: 4px 0 2px; }
+.suite .titre svg { height: clamp(34px, 9vw, 52px); width: auto; max-width: 100%; }
+.suite .fiche-texte { font-size: 15px; color: var(--texte); max-width: 42ch; }
+.suite .btn-whatsapp { margin-top: 6px; }
+.suite .btn { width: 100%; max-width: 420px; }
+.suite-photo { margin: 6px 0 0; width: 132px; border-radius: 16px; overflow: hidden; border: 1px solid var(--ligne); }
+.suite-photo img { display: block; width: 100%; height: auto; }
+.suite-note { font-size: 13.5px !important; color: var(--doux) !important; }

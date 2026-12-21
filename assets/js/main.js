@@ -358,20 +358,71 @@
     return { fin: () => { clearInterval(minuteur); bloc.remove(); boutons.forEach((b) => { b.disabled = false; }); } };
   }
 
+  // numéro affiché : 22655401095 → +226 55 40 10 95
+  const joliTel = (n) => (n.startsWith("226") && n.length === 11 ? `+226 ${n.slice(3).replace(/(\d{2})(?=\d)/g, "$1 ")}` : `+${n}`);
+
+  // numéro WhatsApp international ; Google Sheets a pu enlever le 0 du début (07551314 → 7551314)
+  const estTel = (k) => /whatsapp|t[ée]l[ée]phone/i.test(k);
+  const numeroWa = (t) => {
+    let n = String(t || "").replace(/\D/g, "");
+    if (n.startsWith("00")) n = n.slice(2);
+    if (n.length === 7) n = `0${n}`;
+    if (n.length === 8) n = `226${n}`;
+    return n.length >= 10 ? n : "";
+  };
+
+  // Lien court du candidat validé (eveilvisuel.com/suite?f=EV-0042&k=…) : il envoie au deuxième numéro sa fiche en texte
+  // (WhatsApp, message déjà écrit), puis sa photo par le partage du téléphone (un lien WhatsApp ne transporte que du texte).
+  const zoneSuite = document.getElementById("suite");
+  if (zoneSuite) {
+    const q = new URLSearchParams(location.search), f = q.get("f") || "", k = q.get("k") || "";
+    const num = zoneSuite.dataset.numero, texte = zoneSuite.querySelector(".suite-texte");
+    const btnFiche = document.getElementById("suite-fiche"), btnPhoto = document.getElementById("suite-photo");
+    const figure = zoneSuite.querySelector(".suite-photo"), note = zoneSuite.querySelector(".suite-note");
+    const lienFiche = (lignes) => `https://wa.me/${num}?text=${encodeURIComponent(lignes.join("\n"))}`;
+    const bonjour = (nom) => `Bonjour ! Je suis ${nom || "candidat ou candidate"} (dossier ${f}). Éveil Visuel a validé ma candidature et m’a demandé de vous écrire pour la suite.`;
+    if (!/^EV-\d{4,}$/.test(f) || !/^[0-9a-f]{16}$/.test(k)) {
+      texte.textContent = "Ce lien est incomplet. Touchez-le en entier depuis le message d’Éveil Visuel, ou écrivez-nous directement avec le bouton.";
+    } else {
+      texte.textContent = `Dossier ${f}. Envoyez d’abord votre fiche, puis votre photo, au ${joliTel(num)}.`;
+      btnFiche.href = lienFiche([bonjour(""), "", "Je vous envoie ma photo juste après."]);   // en attendant la fiche
+      if (registre) {
+        fetch(`${registre}?api=fiche&f=${encodeURIComponent(f)}&k=${encodeURIComponent(k)}`, { credentials: "omit" })
+          .then((r) => r.json()).then((x) => {
+            if (!x.ok) return;
+            const lignes = x.champs.filter(([c]) => !/^accord pour la photo/i.test(c))
+              .map(([c, v]) => `*${c.replace(/\s*[?:]\s*$/, "")}* : ${estTel(c) && /^\d{7}$/.test(v) ? `0${v}` : v}`);
+            btnFiche.href = lienFiche([bonjour(x.nom), "", "*Ma fiche*", ...lignes, ...(x.photo ? ["", "Je vous envoie ma photo juste après."] : [])]);
+            if (!x.photo) { texte.textContent = `Dossier ${f}. Envoyez votre fiche au ${joliTel(num)}.`; return; }
+            // la photo, prête à partager
+            const [entete, b64] = x.photo.split(",");
+            const type = (entete.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+            const octets = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+            const fichier = new File([octets], `Photo ${f}.${type === "image/png" ? "png" : "jpg"}`, { type });
+            figure.querySelector("img").src = URL.createObjectURL(fichier);
+            figure.hidden = false;
+            note.hidden = false;
+            if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
+              btnPhoto.hidden = false;
+              // fichier seul : avec un texte en plus, WhatsApp sur iPhone peut ne garder que le texte
+              btnPhoto.addEventListener("click", () => { navigator.share({ files: [fichier] }).catch(() => {}); });
+            } else {
+              const a = document.createElement("a");
+              a.className = "btn btn-primaire"; a.href = figure.querySelector("img").src; a.download = fichier.name; a.textContent = "Enregistrer ma photo";
+              btnPhoto.replaceWith(a);
+              note.textContent = `Puis envoyez-la dans la conversation avec le ${joliTel(num)}.`;
+            }
+          })
+          .catch(() => {});
+      }
+    }
+  }
+
   // Fiche d'une demande (eveilvisuel.com/fiche?f=EV-0042&k=…) : informations et photo demandées au registre ;
   // l'équipe valide ou refuse avec son code, puis envoie le message prêt au candidat.
   const zoneFiche = document.getElementById("fiche");
   if (zoneFiche && registre) {
     const q = new URLSearchParams(location.search), dossierF = q.get("f") || "", cleF = q.get("k") || "";
-    // numéro WhatsApp international ; Google Sheets a pu enlever le 0 du début (07551314 → 7551314)
-    const estTel = (k) => /whatsapp|t[ée]l[ée]phone/i.test(k);
-    const numeroWa = (t) => {
-      let n = String(t || "").replace(/\D/g, "");
-      if (n.startsWith("00")) n = n.slice(2);
-      if (n.length === 7) n = `0${n}`;
-      if (n.length === 8) n = `226${n}`;
-      return n.length >= 10 ? n : "";
-    };
     const el = (tag, classe, texte) => { const x = document.createElement(tag); if (classe) x.className = classe; if (texte != null) x.textContent = texte; return x; };
     const introuvable = () => zoneFiche.replaceChildren(el("span", "kicker", "Éveil Visuel"), el("h1", "fiche-nom", "Fiche introuvable"),
       el("p", "fiche-texte", "Ce lien n’est pas valide ou la demande a été supprimée."));
@@ -422,12 +473,18 @@
               if (!r.ok) throw new Error(r.erreur || "Erreur");
               statut.textContent = r.statut;
               statut.className = `fiche-statut s-${r.statut === "Validé" ? "ok" : "non"}`;
-              // numéro du candidat non reconnu : WhatsApp s'ouvre avec le message, l'équipe choisit la conversation
-              // le script n'a pas reconnu le numéro : la fiche le retrouve (0 remis), sinon on choisit la conversation dans WhatsApp
-              let lienWa = r.wa || "", sansNumero = false;
-              if (!lienWa && r.texte) {
-                const tel = numeroWa((x.champs.find(([k]) => estTel(k)) || [])[1]);
-                lienWa = `https://wa.me/${tel}?text=${encodeURIComponent(r.texte)}`;
+              // Candidature validée : message écrit ici, avec un lien court vers eveilvisuel.com/suite (pas un long lien wa.me)
+              let texteWa = r.texte || "";
+              const suite = zoneFiche.dataset.suite || "";
+              if (x.type === "inscription" && r.statut === "Validé" && suite) {
+                texteWa = `Bonjour${x.nom ? ` ${x.nom}` : ""}, ici Éveil Visuel.\nBonne nouvelle : votre candidature (dossier ${dossierF}) est validée !\n\n`
+                  + `Pour la suite, écrivez au ${joliTel(suite)}. Touchez ce lien, votre message est déjà prêt :\n${location.origin}/suite?f=${dossierF}&k=${cleF}`;
+              }
+              // numéro du candidat : retrouvé sur la fiche (0 remis si Google Sheets l'a enlevé) ; sinon on choisit la conversation dans WhatsApp
+              let lienWa = "", sansNumero = false;
+              if (texteWa) {
+                const tel = numeroWa((x.champs.find(([k]) => estTel(k)) || [])[1]) || ((r.wa || "").match(/wa\.me\/(\d+)/) || [])[1] || "";
+                lienWa = `https://wa.me/${tel}?text=${encodeURIComponent(texteWa)}`;
                 sansNumero = !tel;
               }
               retour.textContent = !lienWa ? `C’est noté : statut « ${r.statut} ».`
