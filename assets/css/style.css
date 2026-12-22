@@ -1166,3 +1166,70 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
 .prochaine .ruban { z-index: 2; }
 .grin-prochain { margin-top: 10px; font-size: 14.5px; color: var(--texte); max-width: 46ch; }
 .grin-prochain b { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 2px; }
+
+/* Journal de tournage : cartes des tournages, page d'un tournage, galerie et visionneuse */
+.tournages { display: grid; gap: 14px; }
+@media (min-width: 700px) { .tournages { grid-template-columns: repeat(2, 1fr); gap: 18px; } }
+@media (min-width: 1000px) { .tournages { grid-template-columns: repeat(3, 1fr); } }
+.tournage-carte { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; border: 1px solid var(--ligne); background: var(--carte); color: inherit; text-decoration: none; transition: border-color .3s, transform .45s var(--courbe); }
+.tournage-carte:hover { border-color: rgba(242, 139, 28, .5); transform: translateY(-3px); }
+.tournage-image { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--nuit-2); }
+.tournage-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--courbe); }
+.tournage-carte:hover .tournage-image img { transform: scale(1.05); }
+.tournage-jour { position: absolute; left: 14px; top: 14px; display: grid; justify-items: center; min-width: 56px; padding: 7px 8px 8px; border-radius: 14px; background: rgba(7, 13, 18, .74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ciel); line-height: 1.2; }
+.tournage-jour b { font-size: 24px; letter-spacing: 0; color: #fff; line-height: 1.05; }
+.tournage-nb { position: absolute; right: 14px; bottom: 14px; padding: 5px 11px; border-radius: 99px; background: rgba(7, 13, 18, .74); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 12px; font-weight: 700; }
+.tournage-texte { display: flex; flex: 1; flex-direction: column; gap: 7px; padding: 18px 20px 22px; }
+.tournage-texte time { font-size: 12.5px; font-weight: 700; color: var(--ciel); }
+.tournage-texte h3 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.3; }
+.tournage-texte p { font-size: 14px; color: var(--doux); }
+.tournage-texte .lien { margin-top: auto; padding-top: 6px; }
+.tournage-carte:hover .lien .fl { transform: translateX(4px); }
+.tournages > .vedette { grid-column: 1 / -1; }
+@media (min-width: 860px) {
+  .tournage-carte.vedette { flex-direction: row; }
+  .tournage-carte.vedette .tournage-image { flex: 1.3; aspect-ratio: auto; min-height: 340px; }
+  .tournage-carte.vedette .tournage-texte { flex: 1; justify-content: center; padding: 34px; }
+  .tournage-carte.vedette h3 { font-size: clamp(21px, 2.2vw, 26px); }
+  .tournage-carte.vedette .lien { margin-top: 8px; }
+}
+.entree .kicker[href] { justify-self: start; text-decoration: none; }
+.entree .kicker[href]::before { content: "←"; font-size: 14px; letter-spacing: 0; transition: transform .3s var(--courbe); }
+.entree .kicker[href]:hover::before { transform: translateX(-4px); }
+.tournage-recit { align-items: start; }
+.tournage-texte-long { font-size: clamp(16px, 1.7vw, 19px); line-height: 1.65; color: var(--texte); max-width: 56ch; }
+.tournage-recit .boutons { margin-top: 20px; }
+.tournage-recit .faits { margin-top: 0; }
+@media (min-width: 900px) { .tournage-recit { grid-template-columns: 1.4fr 1fr; } }
+.tournage-photos { padding-top: 0; }
+.galerie { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 700px) { .galerie { grid-template-columns: repeat(3, 1fr); gap: 12px; } }
+@media (min-width: 1100px) { .galerie { grid-template-columns: repeat(4, 1fr); } }
+.galerie a { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: var(--nuit-2); cursor: zoom-in; }
+@media (min-width: 700px) { .galerie a { border-radius: 16px; } }
+.galerie img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--courbe), opacity .3s; }
+.galerie a:hover img { transform: scale(1.04); }
+.galerie a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); pointer-events: none; }
+.tournage-voisins { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 34px; }
+.tournage-voisin { display: grid; gap: 3px; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--ligne); background: var(--carte); color: inherit; text-decoration: none; transition: border-color .3s; }
+.tournage-voisin:hover { border-color: rgba(242, 139, 28, .5); }
+.tournage-voisin span { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); }
+.tournage-voisin b { font-size: 14.5px; font-weight: 800; line-height: 1.3; }
+.tournage-voisin time { font-size: 12.5px; color: var(--doux); }
+.tournage-voisin.suiv { grid-column: 2; text-align: right; }
+.visionneuse { width: 100vw; height: 100svh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(4, 8, 11, .96); color: #fff; overflow: hidden; }
+.visionneuse::backdrop { background: rgba(4, 8, 11, .6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.visionneuse figure { display: grid; place-items: center; align-content: center; gap: 12px; width: 100%; height: 100%; padding: 64px 12px 56px; }
+.visionneuse img { max-width: 100%; max-height: calc(100svh - 150px); width: auto; height: auto; border-radius: 10px; box-shadow: 0 30px 80px rgba(0, 0, 0, .6); opacity: 0; transform: translateX(calc(var(--sens, 0) * 24px)); transition: opacity .25s, transform .35s var(--courbe); }
+.visionneuse img.prete { opacity: 1; transform: none; }
+.visionneuse figcaption { max-width: 60ch; font-size: 14px; color: var(--doux); text-align: center; }
+.vis-compte { position: absolute; left: 50%; top: 22px; transform: translateX(-50%); margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .08em; color: var(--doux); }
+.visionneuse .fermer { top: 14px; right: 14px; }
+.vis-fleche { position: absolute; top: 50%; width: 46px; height: 46px; margin-top: -23px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); cursor: pointer; transition: background .25s; }
+.vis-fleche:hover { background: rgba(255, 255, 255, .22); }
+.vis-fleche svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.vis-prec { left: 12px; }
+.vis-suiv { right: 12px; }
+@media (max-width: 699px) { .vis-fleche { top: auto; bottom: 14px; margin-top: 0; } .vis-prec { left: calc(50% - 58px); } .vis-suiv { right: calc(50% - 58px); } .visionneuse figure { padding-bottom: 76px; } .visionneuse img { max-height: calc(100svh - 170px); } }
+html.visionneuse-ouverte { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .visionneuse img { transition: none; transform: none; } }

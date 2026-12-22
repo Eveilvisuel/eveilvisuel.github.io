@@ -58,6 +58,68 @@
   lecteur.querySelector(".fermer").addEventListener("click", () => lecteur.close());
   lecteur.addEventListener("click", (e) => { if (e.target === lecteur) lecteur.close(); });
 
+  // Journal de tournage : les photos en grand (flèches, glisser du doigt, clavier ← → et Échap).
+  // Sans JavaScript, chaque vignette ouvre simplement la photo.
+  const galerie = document.querySelector("[data-galerie]");
+  if (galerie) {
+    const liens = [...galerie.querySelectorAll("a[data-photo]")];
+    const fleche = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    const vis = document.createElement("dialog");
+    vis.className = "visionneuse";
+    vis.setAttribute("aria-label", "Photos du tournage");
+    vis.innerHTML = `<figure><img alt=""><figcaption></figcaption></figure>
+      <p class="vis-compte" aria-live="polite"></p>
+      <button class="fermer" type="button" aria-label="Fermer">×</button>
+      <button class="vis-fleche vis-prec" type="button" aria-label="Photo précédente">${fleche("M15 5l-7 7 7 7")}</button>
+      <button class="vis-fleche vis-suiv" type="button" aria-label="Photo suivante">${fleche("M9 5l7 7-7 7")}</button>`;
+    document.body.append(vis);
+    const photo = vis.querySelector("img");
+    const legende = vis.querySelector("figcaption");
+    const compte = vis.querySelector(".vis-compte");
+    let i = 0;
+    const montrer = (k, sens = 0) => {
+      i = (k + liens.length) % liens.length;
+      const a = liens[i];
+      photo.classList.remove("prete");
+      photo.style.setProperty("--sens", sens);
+      photo.onload = () => photo.classList.add("prete");
+      photo.src = a.href;
+      photo.alt = a.querySelector("img").alt;
+      legende.textContent = a.dataset.legende || "";
+      legende.hidden = !a.dataset.legende;
+      compte.textContent = `${i + 1} / ${liens.length}`;
+      if (photo.complete && photo.naturalWidth) photo.classList.add("prete");
+      [i + 1, i - 1].forEach((j) => { new Image().src = liens[(j + liens.length) % liens.length].href; });   // les voisines, prêtes
+    };
+    galerie.addEventListener("click", (ev) => {
+      const a = ev.target.closest("a[data-photo]");
+      if (!a || ev.ctrlKey || ev.metaKey) return;
+      ev.preventDefault();
+      montrer(liens.indexOf(a));
+      vis.showModal();
+      racine.classList.add("visionneuse-ouverte");
+    });
+    vis.addEventListener("close", () => racine.classList.remove("visionneuse-ouverte"));
+    vis.querySelector(".vis-prec").addEventListener("click", () => montrer(i - 1, -1));
+    vis.querySelector(".vis-suiv").addEventListener("click", () => montrer(i + 1, 1));
+    vis.querySelector(".fermer").addEventListener("click", () => vis.close());
+    vis.addEventListener("click", (ev) => { if (ev.target === vis || ev.target.tagName === "FIGURE") vis.close(); });
+    vis.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowLeft") montrer(i - 1, -1);
+      else if (ev.key === "ArrowRight") montrer(i + 1, 1);
+    });
+    let depart = null;
+    vis.addEventListener("touchstart", (ev) => { depart = ev.touches.length === 1 ? [ev.touches[0].clientX, ev.touches[0].clientY] : null; }, { passive: true });
+    vis.addEventListener("touchend", (ev) => {
+      if (!depart) return;
+      const dx = ev.changedTouches[0].clientX - depart[0];
+      const dy = ev.changedTouches[0].clientY - depart[1];
+      depart = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) montrer(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) vis.close();   // glisser vers le bas : fermer
+    });
+  }
+
   // Recherche dans le site : l'index (recherche.json) n'est chargé qu'à la première ouverture.
   // Sans accents ni majuscules ; tous les mots tapés doivent être trouvés.
   const boiteR = document.getElementById("recherche");
