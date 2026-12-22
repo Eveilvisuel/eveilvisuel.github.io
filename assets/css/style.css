@@ -1160,3 +1160,9 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
 .suite .btn { width: 100%; max-width: 420px; }
 .suite .btn-whatsapp.en-attente { opacity: .55; pointer-events: none; }
 .fiche-equipe .btn-verre[target] { white-space: normal; min-height: 50px; padding: 10px 22px; line-height: 1.25; text-align: center; }
+
+/* Film annoncé (pas encore en ligne) : miniature et ruban de date, sans lecture */
+.prochaine .vignette { cursor: default; }
+.prochaine .ruban { z-index: 2; }
+.grin-prochain { margin-top: 10px; font-size: 14.5px; color: var(--texte); max-width: 46ch; }
+.grin-prochain b { display: block; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--orange); margin-bottom: 2px; }
