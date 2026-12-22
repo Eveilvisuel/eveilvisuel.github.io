@@ -91,7 +91,7 @@ html.menu-ouvert .entete { background: transparent; box-shadow: none; -webkit-ba
 .recherche-btn:hover, .recherche-btn:focus-visible { color: var(--orange); }
 .menu { display: none; margin-left: auto; }
 .menu ul { display: flex; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.menu a { display: block; padding: 8px 11px; border-radius: 99px; font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--doux); text-decoration: none; transition: color .25s, background .25s; }
+.menu a { display: block; padding: 8px 8.5px; border-radius: 99px; font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--doux); text-decoration: none; transition: color .25s, background .25s; }
 .menu a:hover, .menu a[aria-current] { color: #fff; background: rgba(255, 255, 255, .08); }
 .menu a[aria-current] { color: var(--orange); }
 .entete-cta { display: none; }

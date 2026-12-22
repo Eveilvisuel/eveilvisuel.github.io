@@ -870,7 +870,8 @@
       fetch(url, {
         method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ writes: [{ transform: { document: `${base}/visites/${jour}`,
-          fieldTransforms: champs.map((c) => ({ fieldPath: c, increment: { integerValue: "1" } })) } }] }),
+          // un nom avec un tiret (p_jeu-harcelement) doit être entre accents graves dans un chemin de champ Firestore
+          fieldTransforms: champs.map((c) => ({ fieldPath: /^[A-Za-z_][A-Za-z0-9_]*$/.test(c) ? c : `\`${c}\``, increment: { integerValue: "1" } })) } }] }),
       }).catch(() => {});
     } catch (e) { /* la mesure ne doit jamais gêner la page */ }
   }
