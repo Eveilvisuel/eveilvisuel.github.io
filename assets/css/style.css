@@ -1205,6 +1205,8 @@ a.contact-carte:hover { border-color: rgba(242, 139, 28, .6); transform: transla
 .galerie { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 @media (min-width: 700px) { .galerie { grid-template-columns: repeat(3, 1fr); gap: 12px; } }
 @media (min-width: 1100px) { .galerie { grid-template-columns: repeat(4, 1fr); } }
+.galerie-cinq a:first-child { grid-column: span 2; }
+@media (min-width: 700px) { .galerie-cinq { grid-template-columns: repeat(4, 1fr); } .galerie-cinq a:first-child { grid-row: span 2; } }
 .galerie a { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 14px; background: var(--nuit-2); cursor: zoom-in; }
 @media (min-width: 700px) { .galerie a { border-radius: 16px; } }
 .galerie img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--courbe), opacity .3s; }
