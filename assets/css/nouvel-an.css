@@ -60,17 +60,19 @@ html.fetes .an { display: block; position: absolute; inset: 0; z-index: -1; over
 
 /* compte à rebours : les mêmes chiffres en relief, une bande de dix cases de 190 x 230 */
 .an-compte { display: none; }
-.veille .an-compte { position: absolute; left: 0; right: 0; top: calc(728 * var(--u)); display: flex; justify-content: center; }
-.veille .an-compte b { width: calc(190 * var(--u)); height: calc(230 * var(--u)); margin: 0 calc(-20 * var(--u)); background: url(../img/an-compte-2850.webp) calc(var(--n, 0) * -190 * var(--u)) 0 / calc(1900 * var(--u)) calc(230 * var(--u)) no-repeat; }
+.veille .an-compte { --v: var(--u); position: absolute; left: 0; right: 0; top: calc(728 * var(--u)); display: flex; justify-content: center; }
+/* la bande glisse derrière chaque case (rien n'est redessiné : aucun chiffre ne clignote) */
+.veille .an-compte b { position: relative; overflow: hidden; width: calc(190 * var(--v)); height: calc(230 * var(--v)); margin: 0 calc(-20 * var(--v)); }
+.veille .an-compte b::before { content: ""; position: absolute; left: 0; top: 0; width: calc(1900 * var(--v)); height: calc(230 * var(--v)); background: url(../img/an-compte-2850.webp) 0 0 / 100% 100% no-repeat; transform: translateX(calc(var(--n, 0) * -190 * var(--v))); will-change: transform; }
 .an-compte u { position: relative; width: calc(26 * var(--u)); margin: 0 calc(6 * var(--u)); }
 .an-compte u::before, .an-compte u::after { content: ""; position: absolute; left: 0; top: calc(82 * var(--u)); width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; background: #fff9e3; }
 .an-compte u::after { top: calc(144 * var(--u)); }
-/* dix dernières secondes : un seul grand chiffre, qui bat */
-.an-compte.fin { top: calc(560 * var(--u)); }
+/* neuf dernières secondes : un seul grand chiffre, qui bat */
+.veille .an-compte.fin { --v: calc(1.9 * var(--u)); top: calc(374 * var(--u)); }
 .an-compte.fin .c-h, .an-compte.fin .c-m, .an-compte.fin .c-d { display: none; }
-.an-compte.fin b { transform: scale(1.9); transform-origin: 50% 90%; }
+.an-compte.fin b { transform-origin: 50% 90%; }
 .an-compte.fin.bat b { animation: an-bat .95s cubic-bezier(.2, .9, .3, 1) both; }
-@keyframes an-bat { from { transform: scale(2.7); opacity: 0; } 22% { transform: scale(1.82); opacity: 1; } 34%, 80% { transform: scale(1.9); opacity: 1; } to { transform: scale(1.8); opacity: .2; } }
+@keyframes an-bat { from { transform: scale(1.4); opacity: 0; } 22% { transform: scale(.96); opacity: 1; } 34%, 80% { transform: none; opacity: 1; } to { transform: scale(.95); opacity: .2; } }
 
 /* titre et phrase */
 html.fetes .an-titre { display: block; position: absolute; left: 0; right: 0; bottom: calc(var(--pied) + 790 * var(--u)); text-align: center; font-size: calc(172 * var(--u)); line-height: 1; color: #fff9e3; }
