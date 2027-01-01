@@ -1,0 +1,1 @@
+{"name": "Gestion Éveil visuel", "short_name": "Gestion", "start_url": "gestion", "scope": "gestion", "display": "standalone", "background_color": "#ffffff", "theme_color": "#0c1f2b", "lang": "fr", "icons": [{"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}]}
