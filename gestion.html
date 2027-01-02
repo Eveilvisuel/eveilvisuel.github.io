@@ -177,10 +177,13 @@ const info=t=>{$("info").textContent=t;clearTimeout(info.t);info.t=setTimeout(()
 // Numéro : 8 chiffres au Burkina Faso (226 ajouté), sinon numéro étranger avec son indicatif.
 const numero=t=>{let n=String(t||"").replace(/[^\d+]/g,"").replace(/^\+|^00/,"");if(n.length==8)n="226"+n;return n.length>=10&&n.length<=15?n:""};
 const beau=n=>n.startsWith("226")&&n.length==11?n.slice(3).replace(/(..)(?=.)/g,"$1 "):"+"+n;
-// Code d'accès : 4 lettres et 4 chiffres tirés au hasard, sans ceux qui se confondent (O et 0, I et 1…).
+// Code d'accès : les 2 initiales (celles du rond), puis 6 chiffres au hasard. Les initiales sont connues de tous :
+// ce sont les 6 chiffres qui protègent le compte, ne pas en mettre moins. Les premiers codes (4 lettres, 4 chiffres) marchent toujours.
 const tire=(l,n)=>{let s="";while(s.length<n){const v=crypto.getRandomValues(new Uint8Array(1))[0];if(v<256-256%l.length)s+=l[v%l.length]}return s};
-const nouveau=()=>tire("ABCDEFGHJKLMNPQRSTUVWXYZ",4)+tire("23456789",4);
-const netCode=t=>String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,""), beauCode=c=>c.slice(0,4)+" "+c.slice(4);
+const initiales=t=>{const n=t.normalize("NFD").toUpperCase().split(/\s+/).map(x=>x.replace(/[^A-Z]/g,"")).filter(Boolean);return((n.length>1?n[0][0]+n[n.length-1][0]:(n[0]||"").slice(0,2))+"EV").slice(0,2)};
+const nouveau=t=>initiales(t)+tire("0123456789",6);
+// O et 0, I et 1 se confondent : on corrige selon la place.
+const netCode=t=>{const c=String(t||"").toUpperCase().replace(/[^A-Z0-9]/g,"");return c.slice(0,2).replace(/0/g,"O").replace(/1/g,"I")+c.slice(2).replace(/O/g,"0").replace(/I/g,"1")}, beauCode=c=>c.slice(0,2)+" "+c.slice(2,5)+" "+c.slice(5);
 const empreinte=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,"0")).join("");
 
 // ---------------------------------------------------------------- Firebase
@@ -280,7 +283,7 @@ const moisBilan=()=>new Date().getDate()>=20?mois0():moisPlus(mois0(),-1);
 // ---------------------------------------------------------------- connexion
 const ecran=h=>{$("porte").innerHTML=`<div class="porte"><div class="ciel"><img src="${LOGO}" alt="Éveil visuel"></div><div class="feuille">${h}</div></div>`;$("porte").hidden=false;$("app").hidden=true};
 function connexion(note=""){S=null;
- ecran(`<h1>Bonjour</h1><p>Entrez votre code d’accès.</p><form id="fconn"><label>Code d’accès<input id="k-code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" required placeholder="ABCD 2345"></label><p class="err" id="k-err" role="alert">${e(note)}</p><button class="b">Entrer</button></form><p class="bas"><small>Code perdu ? Demandez un nouveau code au président.</small></p><button class="lien" data-a="google">Compte principal de l’association (Google)</button>`)}
+ ecran(`<h1>Bonjour</h1><p>Entrez votre code d’accès : vos initiales, puis 6 chiffres.</p><form id="fconn"><label>Code d’accès<input id="k-code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" required placeholder="AB 123 456"></label><p class="err" id="k-err" role="alert">${e(note)}</p><button class="b">Entrer</button></form><p class="bas"><small>Code perdu ? Demandez un nouveau code au président.</small></p><button class="lien" data-a="google">Compte principal de l’association (Google)</button>`)}
 const regle=()=>ecran(`<h1>Avant de commencer</h1><p><b>Aucune capture d’écran de ce logiciel n’est autorisée.</b></p><p>Ce que vous voyez ici est confidentiel. Selon les statuts et le règlement intérieur, rien ne doit être diffusé sans autorisation.</p><button class="b" data-a="accepte">J’ai compris et j’accepte</button>`);
 const installation=()=>ecran(`<h1>Première ouverture</h1><p>Trois réponses, et le logiciel est prêt.</p><form id="finst"><label>Votre prénom et votre nom<input id="i-nom" required maxlength="80"></label><label>Cotisation par mois, en francs CFA<input id="i-cot" type="number" inputmode="numeric" min="1" step="1" required value="1250"></label><label>Cotisations comptées à partir de<input id="i-deb" type="month" required value="${mois0()}"></label><p class="err" id="i-err" role="alert"></p><button class="b">Commencer</button></form>`);
 async function entrer(){await charger();
@@ -441,7 +444,7 @@ function formM(id){const m=M(id)||{nom:"",fonction:"Membre",depuis:auj(),role:"m
 // Le président crée le compte du membre (application Firebase secondaire, pour rester connecté).
 async function acces(id){const p=S.prive[id],m=M(id);
  const a2=fb.A.initializeApp(R.firebase,"creation"+Date.now()),au=fb.Au.getAuth(a2);let code,uid;
- try{for(let i=0;!uid;i++){code=nouveau();try{uid=(await fb.Au.createUserWithEmailAndPassword(au,...await identite(code))).user.uid}catch(x){if(!String(x.code).includes("email-already")||i>5)throw x}}
+ try{for(let i=0;!uid;i++){code=nouveau(m.nom);try{uid=(await fb.Au.createUserWithEmailAndPassword(au,...await identite(code))).user.uid}catch(x){if(!String(x.code).includes("email-already")||i>5)throw x}}
   await fb.Au.signOut(au)}finally{await fb.A.deleteApp(a2)}
  // L'ancien code du membre s'arrête tout de suite.
  await lot(b=>{b.set(ref("comptes",uid),{membre:id,role:m.role,regle:null});b.set(ref("prive",id),{tel:p?.tel||"",uid});b.update(ref("membres",id),{acces:true});if(p?.uid&&p.uid!=S.uid)b.delete(ref("comptes",p.uid))});
@@ -639,7 +642,7 @@ const A={
 };
 // ---------------------------------------------------------------- formulaires
 const Q={
- async fconn(){const c=netCode(val("k-code"));if(c.length!=8)throw{simple:"Le code a 4 lettres et 4 chiffres."};
+ async fconn(){const c=netCode(val("k-code"));if(!/^[A-Z]{2}(\d{6}|[A-Z]{2}\d{4})$/.test(c))throw{simple:"Le code commence par vos 2 initiales, puis 6 chiffres."};
   await fb.Au.signInWithEmailAndPassword(fb.auth,...await identite(c));await ouvrir()},
  async finst(){const id=ref("membres").id,deb=val("i-deb");
   await lot(b=>{b.set(ref("reglages","general"),{cotisation:+val("i-cot"),penalite:500,blocage:2,payer:"",debut:deb,eq:["","","","",id,""]});b.set(ref("membres",id),{nom:val("i-nom"),fonction:"Président",role:"president",depuis:"",debut:deb,actif:true,acces:true});b.set(ref("prive",id),{tel:"",uid:S.uid});b.set(ref("comptes",S.uid),{membre:id,role:"president",regle:null})});await entrer()},
