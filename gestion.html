@@ -172,6 +172,34 @@ nav [aria-current]::before{content:"";position:absolute;z-index:-1;top:3px;left:
 .tuiles .s,.vite [aria-pressed=true]{animation:pose .32s cubic-bezier(.22,1.7,.36,1)}@keyframes pose{from{transform:scale(.93)}}
 dialog{transition-duration:.38s;transition-timing-function:cubic-bezier(.22,1,.3,1);-webkit-overflow-scrolling:touch}@media(max-width:860px){html:has(dialog[open]){overflow:hidden}.d .haut{touch-action:none}}
 
+/* tirer pour actualiser */
+.installee{overscroll-behavior-y:contain}@supports(-webkit-touch-callout:none){.installee{overscroll-behavior-y:auto}}
+#iris{position:fixed;z-index:8;top:calc(18px + var(--haut));left:50%;width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 6px 20px -6px #0c1f2b66;transform:translate(-50%,-90px);opacity:0;pointer-events:none;transition:transform .35s cubic-bezier(.22,1,.3,1),opacity .25s}#iris.tire{transition:none}
+#iris i{position:absolute;inset:12px;border-radius:50%;border:4px solid #c9dcea;border-top-color:var(--nuit)}#iris.pret,#iris.tourne{background:var(--or)}#iris.pret i,#iris.tourne i{border-color:#1b0f0233;border-top-color:#1b0f02}
+#iris.tourne{opacity:1;transform:translate(-50%,34px)}#iris.tourne i{animation:tourne .8s linear infinite}@keyframes tourne{to{transform:rotate(360deg)}}
+
+/* ---- boutons : tout ce qui se touche a une face, une tranche et s'enfonce. Aucune icône hors du menu. ----
+   orange = l'action principale ; bleu = aller quelque part ; blanc = le reste */
+.b,.gros3 button,.choix button,.vite button,.tuiles button,.x,.msg,.cpt,.lien,summary,button.l{--face:#fff;--tr:#c3d0d8;--tour:#ccd7dd;background:var(--face);box-shadow:inset 0 0 0 1.5px var(--tour),inset 0 -4px 0 var(--tr),0 7px 14px -9px #0c1f2b66;color:var(--ink);text-decoration:none}
+.b{--face:var(--or);--tr:#c86a0a;--tour:transparent;color:#1b0f02;padding-bottom:17px}.b2,dialog .b2,.carte .b3,.texte.ou .b2{--face:#fff;--tr:#c3d0d8;--tour:#ccd7dd;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--tour),inset 0 -4px 0 var(--tr),0 7px 14px -9px #0c1f2b66}
+.du .b:not(.b3){--face:var(--nuit);--tr:#000;--tour:transparent;color:#fff}.carte .b3{--tour:transparent}
+.gros3 button{--face:var(--ciel);--tr:#3489cf;--tour:transparent;justify-content:center;align-items:center;text-align:center;min-height:84px;padding:12px 8px 16px;font-size:15px;font-weight:800;border-radius:18px}.gros3 button:nth-child(n){background:var(--face);box-shadow:inset 0 -4px 0 var(--tr),0 7px 14px -9px #0c1f2b66}
+.choix button,.vite button{--face:var(--pale);--tr:#a9d0ee;--tour:transparent;padding-bottom:14px}.vite [aria-pressed=true]{--face:var(--nuit);--tr:#000;color:#fff}
+.tuiles button{padding-bottom:10px}.tuiles .s{--face:var(--or);--tr:#c86a0a;--tour:transparent;color:#1b0f02}.tuiles .f{--face:var(--ciel);--tr:#3489cf;--tour:transparent}.tuiles .no,.tuiles :disabled{box-shadow:inset 0 0 0 1.5px var(--tour)}
+.x{padding:0 16px 3px;min-height:42px;border-radius:14px}
+.msg,.cpt{--tour:transparent;--tr:#b9dcf8;width:auto;height:44px;min-height:44px;padding:0 15px 3px;border-radius:14px;font-weight:700;font-size:14.5px;display:flex;align-items:center}.msg{margin-right:8px}.cpt .av.av{display:none}.cpt span{display:block;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lien,summary{display:block;width:100%;min-height:50px;padding:12px 16px 16px;border-radius:16px;text-align:center;font-weight:700;font-size:15px;line-height:1.35;list-style:none}summary::-webkit-details-marker{display:none}.carte .lien{--face:#21394a;--tr:#050f16;--tour:transparent;color:#fff;margin-top:10px;padding-inline:16px}.du .lien.lien{--face:#ffc07a;--tr:#c86a0a;color:#1b0f02}.porte .lien{margin-top:10px}
+/* listes : une carte par ligne ; celles qui s'ouvrent le disent */
+.lignes{background:none;box-shadow:none;overflow:visible;display:grid;gap:10px}.lignes>li+li{border:0}.lignes>li.l{background:#fff;border-radius:18px}button.l{border-radius:18px;padding-bottom:17px}dialog .lignes>li.l{background:var(--fond)}
+dialog .lignes{box-shadow:none}.porte .lignes{display:block;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--trait);border-radius:18px}.porte .lignes>li.l{border-radius:0}.porte .lignes>li+li{border-top:1px solid var(--trait)}
+button.fl{padding-right:98px}.fl::after{content:"Ouvrir";width:auto;height:auto;border:0;right:14px;transform:translateY(calc(-50% - 2px));background:var(--ciel);border-radius:10px;padding:6px 11px;font-size:13.5px;font-weight:800;line-height:1.3}
+.l.du{--face:#ffedd8;--tr:#f0b673;--tour:#f3c48c}.l.du::after{background:var(--or)}.jour.sansd{font-size:14.5px;font-weight:800}
+.b.appui,.gros3 .appui,.choix .appui,.vite .appui,.tuiles .appui,.x.appui,.msg.appui,.cpt.appui,.lien.appui,summary.appui,button.l.appui{transform:translateY(3px) scale(.985);background:var(--face);filter:brightness(.97);box-shadow:inset 0 0 0 1.5px var(--tour),inset 0 -1px 0 var(--tr)}
+.gros3 button.appui:nth-child(n){box-shadow:inset 0 -1px 0 var(--tr)}.b,.lien,summary,.x,button.l,.gros3 button,.choix button,.vite button,.tuiles button{transition:transform .38s cubic-bezier(.22,1.7,.36,1),box-shadow .2s,filter .2s}
+
+.tuiles .s,.tuiles .f{box-shadow:inset 0 -4px 0 var(--tr),0 7px 14px -9px #0c1f2b66}.tuiles .s.appui{box-shadow:inset 0 -1px 0 var(--tr)}.porte .lignes>li.l{background:none}.lignes>li>div.l{background:#fff;border-radius:18px}.oeil{margin-top:8px}
+@media(max-width:359px){.msg,.cpt{padding-inline:11px;font-size:13.5px}.cpt span{max-width:72px}.marque{font-size:15px}aside{padding-inline:14px}.gros3{gap:8px}.gros3 button{font-size:13.5px;padding-inline:4px}button.fl{padding-right:88px}.fl::after{right:10px;padding-inline:9px}}
+
 /* ordinateur */
 @media(min-width:861px){
 body{font-size:16.5px}html{background:var(--fond)}.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;padding:0}
@@ -190,6 +218,8 @@ dialog{margin:auto;width:min(560px,100vw - 48px);border-radius:28px;transform:tr
 .carte:has(.cil){display:grid;grid-template-columns:360px minmax(0,1fr);gap:44px;align-items:center;padding:30px 36px}.cil{width:100%}.cil .g{font-size:25px}.cil+.suite,.du .cil+.suite{margin:0;padding:0;border:0}.suite>p{font-size:17px}
 .rdv .b{width:auto;min-width:240px}.gros3{margin-top:20px}.gros3 button{min-height:136px;padding:22px}.gros3 svg{width:40px;height:40px}.coffre .somme{font-size:60px}.cote{max-width:520px}.porte .ciel::before{width:460px;height:460px;box-shadow:0 0 0 90px #66bbfa}}
 @media(min-width:861px){nav [aria-current]::before,nav.six [aria-current]::before{inset:0;width:auto;height:auto;border-radius:14px}nav .appui svg{transform:scale(.9)}}
+@media(min-width:861px){.cpt{--face:#1b3342;--tr:#050f16;color:#fff;height:50px;margin-top:auto}.cpt span{max-width:150px}.lien,summary{width:auto;display:inline-block;min-width:220px}.porte .lien{width:100%;display:block}.gros3 button{min-height:84px;font-size:17px}button.l:hover{background:#f7fbfe}.choix button:hover{background:#cfe8fd}}
+@media(min-width:861px){.oeil{margin-top:0}.msg{display:none}.act.duo>*{padding-inline:20px}}
 @media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
 @media print{body>*:not(dialog),.haut,.act,#info{display:none!important}dialog{position:static;width:100%;max-height:none;transform:none}dialog::backdrop{display:none}}
 </style></head><body>
@@ -219,7 +249,6 @@ const ROLES={membre:"Membre",president:"Président",tresor:"Trésorière ou tré
 const ETD={attente:"En attente",montant:"Solde donné",texte:"Répondu sans le montant",refus:"Refusé"};
 const ICO={payer:"M2 6.500h20v12H2zM12 9.700a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600zM5.500 12.500h.1M18.400 12.500h.1",don:"M12 20.500s-8.500-5-8.500-11.300A4.700 4.700 0 0 1 12 6.400a4.700 4.700 0 0 1 8.500 2.800c0 6.300-8.500 11.300-8.500 11.300z",equipe:"M4 10v4h3l8 5V5l-8 5zM18.500 9a4 4 0 0 1 0 6",accueil:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",membres:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 0 1 0 7M18 14.5c2.500 1 4 3.500 4 6.500",caisse:"M3 6h18v13H3zM3 10h18M15 15h3",productions:"M3 5h18v14H3zM10 9l5 3-5 3z",messages:"M3 4h18v13H10l-5 4v-4H3z",
  paye:"M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8.500 15.500l2.500 2.500 4.500-4.500",encaisser:"M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 15v5h16v-5",depense:"M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v5h16v-5",entree:"M12 7v10M7 12h10M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19z",presences:"M5 3h14v18H5zM9 9l1.500 1.500L13 8M9 15l1.500 1.500L13 14M15.500 9.500h.5M15.500 15.500h.5",demande:"M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zM9.300 9.500a2.700 2.700 0 1 1 3.900 2.400c-.8.4-1.200 1-1.200 1.900M12 17v.2",info:"M4 10v4h3l8 5V5l-8 5zM18.500 9a4 4 0 0 1 0 6"};
-const ico=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
 
 // ---------------------------------------------------------------- petits outils
 const $=i=>document.getElementById(i), val=i=>$(i).value.trim();
@@ -370,7 +399,7 @@ function rendre(){
  if(!VUES().some(v=>v[0]==vue))vue="accueil";const avant=places();
  $("nav").className=TRIO()?"six":"";$("nav").innerHTML=VUES().map(([k,t])=>`<button data-a="va" data-v="${k}"${k==vue?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>${t}${pastille(k=="messages"?nonLus().length:k=="equipe"?aLire().length:k=="payer"?aConf().length:0)}</button>`).join("");
  document.querySelector("main .regle i")?.remove();if(PRES())document.querySelector("main .regle").insertAdjacentHTML("afterbegin","<i><b>Espace de présentation.</b> Les noms et les sommes sont inventés.<br><br></i>");
- $("msg").innerHTML=ico("messages")+pastille(nonLus().length);$("msg").toggleAttribute("aria-current",vue=="messages");
+ $("msg").innerHTML="Messages"+pastille(nonLus().length);$("msg").toggleAttribute("aria-current",vue=="messages");
  $("moi").innerHTML=S.moi?av(S.moi)+`<span>${e(pren(S.moi))}</span>`:"Mon compte";
  $("vue").className=vue=="accueil"?"":"page";$("vue").innerHTML={accueil,equipe,payer:pagePayer,membres,caisse,productions,messages}[vue]();if($("liste"))liste();glisse(avant);prepare();
 }
@@ -417,13 +446,13 @@ const heureI=h=>+h.slice(0,2)+" h"+(h.slice(3)=="00"?"":" "+h.slice(3));
 const resume=x=>[x.type,x.d?jourI(x.d)+(x.h?" à "+heureI(x.h):""):"",x.lieu].filter(Boolean).join(", ");
 const courante=x=>!lu(x)||(x.d?x.d>=auj():iso(quand(x.cree))>=plus(auj(),-14));
 const ordreI=l=>[...l].sort((a,b)=>(lu(a)-lu(b))||((a.d||"9")<(b.d||"9")?-1:1));
-const ligneI=x=>`<li class="${lu(x)?"":"nouv"}"><button class="l fl inf" data-a="voiri" data-v="${x.id}">${x.d?blocJour(x.d):`<span class="jour" aria-hidden="true">${ico("info")}</span>`}<span><b>${e(x.titre)}</b><small>${lu(x)?"":'<b class="ko">Nouveau</b> '}${e(resume(x))}</small></span></button></li>`;
+const ligneI=x=>`<li class="${lu(x)?"":"nouv"}"><button class="l fl inf" data-a="voiri" data-v="${x.id}">${x.d?blocJour(x.d):`<span class="jour sansd" aria-hidden="true">Info</span>`}<span><b>${e(x.titre)}</b><small>${lu(x)?"":'<b class="ko">Nouveau</b> '}${e(resume(x))}</small></span></button></li>`;
 // Accueil : seulement ce qui presse. Tout le reste est dans la page Actualité.
 function blocInfos(){const l=ordreI(S.infos.filter(courante)),n=Math.max(3,aLire().length),P=peutInfo();
  return`<section><h2>Informations importantes</h2><ul class="lignes">${l.slice(0,n).map(ligneI).join("")||'<li class="l">Aucune information pour le moment.</li>'}</ul><div class="act duo">${P?'<button class="b" data-a="formI">Donner une information</button>':""}${S.infos.length?'<button class="b b2" data-a="va" data-v="equipe">Voir toutes les informations</button>':""}</div></section>`}
 // ---------------------------------------------------------------- page Actualité : toutes les informations, rangées par utilité
 const destI=x=>actif().filter(m=>m.id!=x.par&&m.acces&&!coupe(m));
-const grandI=x=>{const d=destI(x);return`<li class="${lu(x)?"":"nouv"}"><button class="l fl inf" data-a="voiri" data-v="${x.id}">${x.d?blocJour(x.d):`<span class="jour" aria-hidden="true">${ico("info")}</span>`}<span><b>${e(x.titre)}</b><small>${lu(x)?"":'<b class="ko">Nouveau</b> '}${e(resume(x))}</small><span class="ext">${e(x.txt)}</span>${peutInfo()?`<small>Lu par ${d.filter(m=>S.lus.has(x.id+"_"+m.id)).length} sur ${d.length}</small>`:""}</span></button></li>`};
+const grandI=x=>{const d=destI(x);return`<li class="${lu(x)?"":"nouv"}"><button class="l fl inf" data-a="voiri" data-v="${x.id}">${x.d?blocJour(x.d):`<span class="jour sansd" aria-hidden="true">Info</span>`}<span><b>${e(x.titre)}</b><small>${lu(x)?"":'<b class="ko">Nouveau</b> '}${e(resume(x))}</small><span class="ext">${e(x.txt)}</span>${peutInfo()?`<small>Lu par ${d.filter(m=>S.lus.has(x.id+"_"+m.id)).length} sur ${d.length}</small>`:""}</span></button></li>`};
 function equipe(){const P=peutInfo(),date=S.infos.filter(x=>x.d).sort((a,b)=>a.d+a.h<b.d+b.h?-1:1),av=date.filter(x=>x.d>=auj()),pr=av[0],nv=aLire().length,
   bloc=(t,s,l)=>l.length?`<h2>${t}</h2>${s?`<p class="sous">${s}</p>`:""}<ul class="lignes">${l.map(grandI).join("")}</ul>`:"";
  const suite=av.slice(1),savoir=S.infos.filter(x=>!x.d),pass=date.filter(x=>x.d<auj()).reverse();
@@ -438,7 +467,6 @@ function equipe(){const P=peutInfo(),date=S.infos.filter(x=>x.d).sort((a,b)=>a.d
 const cils=f=>`<svg class="cils" viewBox="0 0 320 176" aria-hidden="true">${MOIS.map((t,i)=>{const a=Math.PI*(1-(i+.5)/12),c=Math.cos(a),s=Math.sin(a),p=r=>(160+r*c).toFixed(1)+" "+(168-r*s).toFixed(1);return`<g class="${f(i)}" style="--i:${i}"><path d="M${p(103)}L${p(128)}"/><text x="${(160+149*c).toFixed(1)}" y="${(168-149*s+4.5).toFixed(1)}">${t[0].toUpperCase()}</text></g>`}).join("")}</svg>`;
 function carte(m){const n=doit(m),k=prochain(m),an=mois0().slice(0,4),r=k<=mois0();
  return`<div class="carte ${n?"du":""}"><div class="cil"><div><p class="t">Ma cotisation ${an}</p><p class="g">${maPa()?"Paiement à confirmer":n?F(n)+" à payer":r?F(Math.max(0,COT()-(m.avoir||0)))+" avant le "+(limite(prochain(m),m)>mois0()+"-05"?jourM(limite(prochain(m),m)):"5"):"À jour"}</p></div>${cils(i=>{const x=an+"-"+String(i+1).padStart(2,"0");return x<m.debut?"no":S.cotis.has(m.id+"_"+x)?"f":tard(x,undefined,m)?"e":x==mois0()?"m":""})}</div><div class="suite"><p>${situation(m)}</p>${boutonsPa()}</div></div>`}
-const GI={confs:"encaisser",cotis:"paye",presences:"presences",demande:"demande"},icoG=(k,v)=>ico(GI[k]||(v=="-1"?"depense":v=="1"?"entree":v));
 function voiri(id){const x=S.infos.find(i=>i.id==id),P=peutInfo(),pub=actif().filter(m=>m.id!=x.par&&m.acces&&!coupe(m)),non=pub.filter(m=>!S.lus.has(id+"_"+m.id)),hors=actif().filter(coupe);
  ouvre(x.titre,`<dl><dt>Type</dt><dd>${x.type}</dd>${x.d?`<dt>Quand</dt><dd>${JS[D(x.d).getDay()]} ${long(x.d)}${x.h?" à "+heureI(x.h):""}</dd>`:""}${x.lieu?`<dt>Où</dt><dd>${e(x.lieu)}</dd>`:""}<dt>Donnée par</dt><dd>${e(nom(x.par))}</dd></dl><p class="texte">${e(x.txt).replace(/\n/g,"<br>")}</p>
  ${P?`<h3>Lu par ${pub.length-non.length} sur ${pub.length}</h3>${non.length?`<p>Pas encore lu : ${e(non.map(m=>m.nom).join(", "))}.</p>`:""}${x.type=="Tournage"&&hors.length?`<p class="ko">Accès suspendu, pas autorisés au tournage : ${e(hors.map(m=>m.nom).join(", "))}.</p>`:""}`:""}
@@ -446,7 +474,7 @@ function voiri(id){const x=S.infos.find(i=>i.id==id),P=peutInfo(),pub=actif().fi
 function formI(id){const x=S.infos.find(i=>i.id==id)||{type:TI[0],titre:"",d:plus(auj(),1),h:"",lieu:"",txt:""};
  ouvre(id?"Modifier l’information":"Donner une information",`<form id="finfo" data-id="${id||""}"><label>C’est pour quoi ?<select id="f-ty">${opts(TI,x.type)}</select></label><label>Titre<input id="f-t" required maxlength="120" value="${e(x.titre)}" placeholder="Ex. : tournage du film de février"></label><label>Quel jour ?<input id="f-d" type="date" value="${x.d}"></label><p class="aide">Pour une consigne toujours valable, choisissez « Information » et effacez le jour.</p><label>À quelle heure ?<input id="f-h" type="time" value="${x.h}"></label><label>Où ?<input id="f-l" maxlength="120" value="${e(x.lieu)}"></label><label>Ce qu’il faut savoir ou faire<textarea id="f-x" required maxlength="2000" rows="5">${e(x.txt)}</textarea></label>${err("f-err")}<div class="act"><button class="b">${id?"Enregistrer":"Publier pour tous les membres"}</button></div></form>`)}
 function accueil(){const a=affaires(),ev=S.dates.filter(x=>x.d>=auj()).slice(0,4),m=M(S.moi),c=concernes().length,b=S.bilans[S.bilans.length-1];
- return`${entete("Bonjour "+(m?e(pren(S.moi)):""),m?e(m.fonction):"")}<div class="corps">${m?carte(m):""}<div class="gros3">${GROS[S.role].map(([k,t,v])=>`<button data-a="${k}" data-v="${v||""}">${icoG(k,v)}<span>${t}</span></button>`).join("")}</div>${blocInfos()}
+ return`${entete("Bonjour "+(m?e(pren(S.moi)):""),m?e(m.fonction):"")}<div class="corps">${m?carte(m):""}<div class="gros3">${GROS[S.role].map(([k,t,v])=>`<button data-a="${k}" data-v="${v||""}">${t}</button>`).join("")}</div>${blocInfos()}
  <div class="deux"><section><h2>${a.length?"À faire":"Rien à faire pour le moment"}</h2>${a.length?`<ul class="lignes">${a.map(([k,v,t,s])=>`<li><button class="l fl" data-a="${k}" data-v="${e(v)}"><span><b>${e(t)}</b><small>${e(s)}</small></span></button></li>`).join("")}</ul>`:""}</section>
  <section><div class="argent">${TRIO()?`<h2>L’argent de l’association</h2><p class="somme">${F(solde())}</p>`:"<h2>Les cotisations</h2>"}
  <div class="barre"><p><span>Cotisations ${de(mt(mois0()))}</span><b>${payes()} sur ${c} ${payes()>1?"ont":"a"} payé</b></p><i style="--p:${c?payes()/c*100:0}%"></i></div></div>
@@ -603,6 +631,21 @@ function prepare(){if(prepare.fait)return;prepare.fait=true;const P={accueil,equ
  d.addEventListener("touchmove",x=>{if(!g)return;g.d=Math.max(0,x.touches[0].clientY-g.y);x.preventDefault();d.style.transition="none";d.style.transform=`translateY(${g.d}px)`},{passive:false});
  const fin=()=>{if(!g)return;const k=g;g=null;d.offsetHeight;d.style.transition="";d.style.transform="";if(k.d>120||k.d>40&&k.d/(performance.now()-k.t)>.55){vibre();ferme()}};
  d.addEventListener("touchend",fin);d.addEventListener("touchcancel",fin)}
+const surTel=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+// Application installée : tirer la page vers le bas pour actualiser (le navigateur, lui, le fait déjà tout seul).
+// On laisse la page bouger naturellement ; seul un petit rond descend et tourne. Aucun écouteur ne bloque le défilement.
+async function actualise(){if($("app").hidden||!S?.reg)return location.reload();
+ const r=await navigator.serviceWorker?.getRegistration("gestion").catch(()=>null);   // nouvelle version du logiciel ? on recharge tout
+ if(r){await Promise.race([r.update().catch(()=>{}),new Promise(k=>setTimeout(k,4000))]);if(r.installing||r.waiting)return location.reload()}
+ await maj();info("C’est à jour.")}
+if(surTel()){document.documentElement.classList.add("installee");
+ const z=document.createElement("div");z.id="iris";z.setAttribute("aria-hidden","true");z.innerHTML="<i></i>";document.body.append(z);
+ let g=null;const SEUIL=110,place=(y,t)=>{z.style.transform=`translate(-50%,${y}px) rotate(${t}deg)`},range=()=>{z.className="";z.style.transform="";z.style.opacity=""};
+ addEventListener("touchstart",x=>{g=x.touches.length==1&&scrollY<=0&&!occupe&&!$("dlg").open&&!x.target.closest("input,select,textarea")?{x:x.touches[0].clientX,y:x.touches[0].clientY,d:0}:null},{passive:true});
+ addEventListener("touchmove",x=>{if(!g)return;const t=x.touches[0],d=t.clientY-g.y;if(x.touches.length>1||scrollY>0||!g.d&&(d<-6||Math.abs(t.clientX-g.x)>Math.max(12,d))){g=null;return range()}if(d<12)return;
+  const av=g.d;g.d=d;const k=Math.min(d,170);z.className="tire";z.style.opacity=Math.min(1,d/70);place(k*.5-46,k*2.4);if(av<SEUIL&&d>=SEUIL)vibre();z.classList.toggle("pret",d>=SEUIL)},{passive:true});
+ const fin=async x=>{if(!g)return;const d=g.d;g=null;if(x.type=="touchcancel"||d<SEUIL)return range();z.className="tourne";z.style.opacity="";z.style.transform="";const t=Date.now();await fais(actualise);setTimeout(range,Math.max(0,700-(Date.now()-t)))};
+ addEventListener("touchend",fin);addEventListener("touchcancel",fin)}
 
 // ---------------------------------------------------------------- paiements envoyés par les membres, et arrangements
 // g_paie : le paiement déclaré ; g_preuves : sa capture ; g_attente/{membre} : un seul paiement à confirmer à la fois.
@@ -700,7 +743,7 @@ const motA=a=>a.mt?F(a.mt)+" par membre":"Montant libre", avantA=a=>a.fin?(a.fin
 const libAu=x=>sortePa(x)=="don"?"Don":sortePa(x)=="act"?act1(x.act)?.titre||"Activité":x.txt||"Autre paiement";
 const catAu=x=>sortePa(x)=="don"?CR[1]:sortePa(x)=="act"?CR[7]:x.txt.startsWith(AUTRES[0])?CR[0]:CR[6];
 const motPa=x=>sortePa(x)=="coti"?"Cotisation":libAu(x);
-function pagePayer(){const m=M(S.moi),x=m&&maPa(),n=m?doit(m):0,T=S.role!="membre",cf=aConf().length,li=(a,v,i,t,s,k="")=>`<li><button class="l fl avl" data-a="${a}" data-v="${v}"><span class="jour ${k}" aria-hidden="true">${ico(i)}</span><span><b>${t}</b><small>${s}</small></span></button></li>`;
+function pagePayer(){const m=M(S.moi),x=m&&maPa(),n=m?doit(m):0,T=S.role!="membre",cf=aConf().length,li=(a,v,i,t,s,k="")=>`<li><button class="l fl ${k}" data-a="${a}" data-v="${v}"><span><b>${t}</b><small>${s}</small></span></button></li>`;
  const k=m&&prochain(m),hist=histP();
  return`${entete("Payer","Cotisation, activités et dons")}<div class="corps">${cf||S.role=="tresor"?`<div class="act" style="margin:0 0 22px"><button class="b" data-a="confs">${cf?`Confirmer ${plur(cf,"paiement","paiements")}`:"Paiements à confirmer"}</button></div>`:""}
  ${m?`<h2>Que voulez-vous payer ?</h2><ul class="lignes">${li("cotiser","","paye","Payer ma cotisation",x?`Envoyé le ${court(jourPa(x))}, à confirmer`:n?`<b class="ko">${F(n)} à payer</b>`:k<=mois0()?`${maj1(mt(k))} : ${F(prix(k,undefined,m)-(m.avoir||0))}, avant le ${limite(k,m)>mois0()+"-05"?jourM(limite(k,m)):"5"}`:`À jour. Vous pouvez payer ${mt(k)} ou plusieurs mois d’avance`,n&&!x?"du":"")}
@@ -1009,7 +1052,6 @@ async function fichier(v){const[k,ext]=v.split("~"),p=$("o-p")?.value||anC();awa
 
 // ---------------------------------------------------------------- application installée
 let invite=null;addEventListener("beforeinstallprompt",x=>{x.preventDefault();invite=x});
-const surTel=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 async function installe(){if(invite){const x=invite;invite=null;if($("dlg").open)ferme();x.prompt();return}
  const ap=/iPhone|iPad|Macintosh/.test(navigator.userAgent);ouvre("Installer l’application",`<p>L’œil d’Éveil visuel apparaîtra sur votre écran, comme les autres applications.</p><ol class="lignes etapes">${(ap?["Ouvrez cette page dans Safari","Touchez le bouton Partager (le carré avec une flèche)","Choisissez « Sur l’écran d’accueil »","Touchez « Ajouter »"]:["Ouvrez cette page dans Chrome","Touchez les trois points, en haut à droite","Choisissez « Ajouter à l’écran d’accueil »","Touchez « Installer »"]).map((t,i)=>`<li class="l avl"><span class="av">${i+1}</span><b>${t}</b></li>`).join("")}</ol>`)}
 if(R.sw&&"serviceWorker"in navigator)navigator.serviceWorker.register("gestion-sw.js",{scope:"gestion"}).catch(x=>console.warn(x));
