@@ -36,6 +36,11 @@ nav [aria-current]{color:var(--ink);font-weight:800}nav [aria-current] svg{backg
 section,.sec{margin-top:30px}.corps>section:first-child,.corps>.sec:first-child{margin-top:0}.corps>h2,section>h2{padding:0 4px}
 .regle{margin:26px 20px 0;padding:0 0 26px;font-size:13.5px;line-height:1.5;color:var(--gris);max-width:72ch}
 
+/* page Équipe */
+.eqp>h2{margin:32px 4px 12px}.eqp>h2:first-child{margin-top:8px}.eqp>h2+.sous{margin-top:-8px}.eqp details{margin-top:24px}
+.rdv .b{width:100%;margin-top:18px}.rdv .g{overflow-wrap:anywhere}.sous{margin:4px 4px 12px}.aide{margin:6px 0 0;font-size:14px;color:var(--gris)}
+.ext{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+nav.six button{font-size:11.5px;letter-spacing:-.01em}nav.six svg{width:48px}
 /* carte de cotisation */
 .carte{background:var(--nuit);color:#fff;border-radius:24px;padding:20px}
 .carte.du{background:var(--or);color:#1b0f02}
@@ -114,7 +119,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;margin:0}
 body{font-size:16.5px}html{background:var(--fond)}.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;padding:0}
 aside{position:sticky;height:100vh;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--nuit);color:#fff;padding:26px 14px}aside img{display:block;width:140px;margin:0 10px 28px}.marque{display:none}
 .cpt{margin-top:auto;padding:8px 10px}.cpt .av.av{background:var(--ciel);color:var(--ink)}
-nav{position:static;flex-direction:column;gap:4px;background:none;border:0;padding:0}nav button{flex:none;flex-direction:row;gap:14px;min-height:52px;padding:0 14px;border-radius:14px;font-size:16px;color:#d4e0e8}nav svg{width:24px;height:24px;padding:0}nav [aria-current]{background:var(--ciel)}nav [aria-current] svg{background:none}nav button:not([aria-current]):hover{background:#173240;color:#fff}.nb{position:static;margin-left:auto;border:0}
+nav.six button{font-size:16px;letter-spacing:0}nav.six svg{width:24px}nav{position:static;flex-direction:column;gap:4px;background:none;border:0;padding:0}nav button{flex:none;flex-direction:row;gap:14px;min-height:52px;padding:0 14px;border-radius:14px;font-size:16px;color:#d4e0e8}nav svg{width:24px;height:24px;padding:0}nav [aria-current]{background:var(--ciel)}nav [aria-current] svg{background:none}nav button:not([aria-current]):hover{background:#173240;color:#fff}.nb{position:static;margin-left:auto;border:0}
 .bande,.page .bande{padding:44px 44px 76px;min-height:232px}.bande>div{max-width:60%}h1{font-size:44px}.oeil{width:420px;right:10px;top:14px}.page .oeil{width:420px;right:10px;top:14px}
 .corps{padding:32px 44px 8px;max-width:none}.corps>*{max-width:1120px}.regle{margin:30px 48px 0}
 .gros3{gap:16px}.gros3 button{font-size:18px;min-height:128px;padding:20px}.deux{display:grid;grid-template-columns:3fr 2fr;gap:0 40px}.deux>section{margin-top:30px}
@@ -148,7 +153,7 @@ const FON=["Présidence","Trésorerie","Secrétariat","Production","Communicatio
 const TYPES=["Film par acteur","Court métrage","Capsule","LE GRIN","Podcast","Micro-trottoir"];
 const ROLES={membre:"Membre",president:"Président",tresor:"Trésorière ou trésorier",sg:"Secrétaire général"};
 const ETD={attente:"En attente",montant:"Solde donné",texte:"Répondu sans le montant",refus:"Refusé"};
-const ICO={accueil:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",membres:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 0 1 0 7M18 14.5c2.500 1 4 3.500 4 6.500",caisse:"M3 6h18v13H3zM3 10h18M15 15h3",productions:"M3 5h18v14H3zM10 9l5 3-5 3z",messages:"M3 4h18v13H10l-5 4v-4H3z",
+const ICO={equipe:"M4 10v4h3l8 5V5l-8 5zM18.500 9a4 4 0 0 1 0 6",accueil:"M3 11l9-8 9 8v10h-6v-6H9v6H3z",membres:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-7 7-7s7 3 7 7M16 3.5a4 4 0 0 1 0 7M18 14.5c2.500 1 4 3.500 4 6.500",caisse:"M3 6h18v13H3zM3 10h18M15 15h3",productions:"M3 5h18v14H3zM10 9l5 3-5 3z",messages:"M3 4h18v13H10l-5 4v-4H3z",
  paye:"M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8.500 15.500l2.500 2.500 4.500-4.500",encaisser:"M12 3v11M7.500 10l4.500 4.500 4.500-4.500M4 15v5h16v-5",depense:"M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v5h16v-5",entree:"M12 7v10M7 12h10M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19z",presences:"M5 3h14v18H5zM9 9l1.500 1.500L13 8M9 15l1.500 1.500L13 14M15.500 9.500h.5M15.500 15.500h.5",demande:"M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19zM9.300 9.500a2.700 2.700 0 1 1 3.900 2.400c-.8.4-1.200 1-1.200 1.900M12 17v.2",info:"M4 10v4h3l8 5V5l-8 5zM18.500 9a4 4 0 0 1 0 6"};
 const ico=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
 
@@ -218,7 +223,7 @@ async function charger(){
  const mien=fb.where("membre","==",moi);
  let moiM=null;if(role=="membre"){moiM=await lis1("membres",moi);if(!moiM)throw{simple:"Votre fiche est introuvable. Prévenez le président."};if(!(moiM.fin>num(auj())))return bloque(u,c,reg,moiM)}
  const voitLus=trio||moiM.com===true;let tout;
- try{tout=await Promise.all([lis("membres"),lis("cotis"),trio?lis("caisse"):lis("caisse",mien),lis("videos"),lis("dates",fb.where("d",">=",auj()),fb.orderBy("d"),fb.limit(12)),trio?lis("demandes"):lis("demandes",mien),lis("bilans"),trio?lis("prive"):[],trio?lis("reunions"):[],moi?lis("conv",fb.where("entre","array-contains",moi)):[],lis("infos",fb.orderBy("cree","desc"),fb.limit(40)),voitLus?lis("lus"):lis("lus",mien)])}
+ try{tout=await Promise.all([lis("membres"),lis("cotis"),trio?lis("caisse"):lis("caisse",mien),lis("videos"),lis("dates",fb.where("d",">=",auj()),fb.orderBy("d"),fb.limit(12)),trio?lis("demandes"):lis("demandes",mien),lis("bilans"),trio?lis("prive"):[],trio?lis("reunions"):[],moi?lis("conv",fb.where("entre","array-contains",moi)):[],lis("infos",fb.orderBy("cree","desc"),fb.limit(100)),voitLus?lis("lus"):lis("lus",mien)])}
  catch(x){if(moiM&&String(x?.code).includes("permission-denied"))return bloque(u,c,reg,moiM);throw x}   // téléphone mal réglé : c'est la date du serveur qui compte
  const[membres,cotis,mv,videos,dates,dem,bilans,prive,reun,conv,infos,lus]=tout;
  const soldes=role=="membre"?[]:await lis("soldes");
@@ -286,13 +291,13 @@ async function entrer(){await charger();
 async function sortir(note){await fb.Au.signOut(fb.auth);if($("dlg").open)ferme();vue="accueil";history.replaceState(null,"",location.pathname);Object.assign(V,{ong:"cotis",q:"",fm:null,fs:"-1",fe:"cours"});for(const k in brouillons)delete brouillons[k];for(const i of["vue","nav","dc","info"])$(i).textContent="";connexion(note)}
 
 // ---------------------------------------------------------------- écrans
-const VUES=()=>[["accueil","Accueil"],["membres","Membres"],...(TRIO()?[["caisse","Caisse"]]:[]),["productions","Vidéos"],["messages","Messages"]];
+const VUES=()=>[["accueil","Accueil"],["equipe","Équipe"],["membres","Membres"],...(TRIO()?[["caisse","Caisse"]]:[]),["productions","Vidéos"],["messages","Messages"]];
 const pastille=n=>n?`<span class="nb" aria-label="${plur(n,"nouveau","nouveaux")}">${n}</span>`:"";
 function rendre(){
  if(!VUES().some(v=>v[0]==vue))vue="accueil";
- $("nav").innerHTML=VUES().map(([k,t])=>`<button data-a="va" data-v="${k}"${k==vue?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>${t}${pastille(k=="messages"?nonLus().length:k=="accueil"?aLire().length:0)}</button>`).join("");
+ $("nav").className=VUES().length>5?"six":"";$("nav").innerHTML=VUES().map(([k,t])=>`<button data-a="va" data-v="${k}"${k==vue?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>${t}${pastille(k=="messages"?nonLus().length:k=="equipe"?aLire().length:0)}</button>`).join("");
  $("moi").innerHTML=S.moi?av(S.moi)+`<span>${e(pren(S.moi))}</span>`:"Mon compte";
- $("vue").className=vue=="accueil"?"":"page";$("vue").innerHTML={accueil,membres,caisse,productions,messages}[vue]();if(vue!="accueil")liste();
+ $("vue").className=vue=="accueil"?"":"page";$("vue").innerHTML={accueil,equipe,membres,caisse,productions,messages}[vue]();if($("liste"))liste();
 }
 function affaires(){const l=[],P=S.role=="president";
  nonLus().forEach(c=>l.push(["conv",autre(c),"Lire le message de "+pren(autre(c)),extrait(c.txt)]));
@@ -333,8 +338,21 @@ const resume=x=>[x.type,x.d?jourI(x.d)+(x.h?" à "+heureI(x.h):""):"",x.lieu].fi
 const courante=x=>!lu(x)||(x.d?x.d>=auj():iso(quand(x.cree))>=plus(auj(),-14));
 const ordreI=l=>[...l].sort((a,b)=>(lu(a)-lu(b))||((a.d||"9")<(b.d||"9")?-1:1));
 const ligneI=x=>`<li class="${lu(x)?"":"nouv"}"><button class="l fl inf" data-a="voiri" data-v="${x.id}">${x.d?blocJour(x.d):`<span class="jour" aria-hidden="true">${ico("info")}</span>`}<span><b>${e(x.titre)}</b><small>${lu(x)?"":'<b class="ko">Nouveau</b> '}${e(resume(x))}</small></span></button></li>`;
-function blocInfos(){const l=ordreI(S.infos.filter(courante)),P=peutInfo();
- return`<section><h2>Informations importantes</h2><ul class="lignes">${l.map(ligneI).join("")||'<li class="l">Aucune information pour le moment.</li>'}</ul>${P||S.infos.length>l.length?`<div class="act">${P?'<button class="b" data-a="formI">Donner une information</button>':""}${S.infos.length>l.length?'<button class="b b2" data-a="toutesI">Voir les anciennes</button>':""}</div>`:""}</section>`}
+// Accueil : seulement ce qui presse. Tout le reste est dans la page Équipe.
+function blocInfos(){const l=ordreI(S.infos.filter(courante)),n=Math.max(3,aLire().length),P=peutInfo();
+ return`<section><h2>Informations importantes</h2><ul class="lignes">${l.slice(0,n).map(ligneI).join("")||'<li class="l">Aucune information pour le moment.</li>'}</ul><div class="act">${P?'<button class="b" data-a="formI">Donner une information</button>':""}${S.infos.length?'<button class="b b2" data-a="va" data-v="equipe">Voir toutes les informations</button>':""}</div></section>`}
+// ---------------------------------------------------------------- page Équipe : toutes les informations, rangées par utilité
+const destI=x=>actif().filter(m=>m.id!=x.par&&m.acces&&!coupe(m));
+const grandI=x=>{const d=destI(x);return`<li class="${lu(x)?"":"nouv"}"><button class="l fl inf" data-a="voiri" data-v="${x.id}">${x.d?blocJour(x.d):`<span class="jour" aria-hidden="true">${ico("info")}</span>`}<span><b>${e(x.titre)}</b><small>${lu(x)?"":'<b class="ko">Nouveau</b> '}${e(resume(x))}</small><span class="ext">${e(x.txt)}</span>${peutInfo()?`<small>Lu par ${d.filter(m=>S.lus.has(x.id+"_"+m.id)).length} sur ${d.length}</small>`:""}</span></button></li>`};
+function equipe(){const P=peutInfo(),date=S.infos.filter(x=>x.d).sort((a,b)=>a.d+a.h<b.d+b.h?-1:1),av=date.filter(x=>x.d>=auj()),pr=av[0],nv=aLire().length,
+  bloc=(t,s,l)=>l.length?`<h2>${t}</h2>${s?`<p class="sous">${s}</p>`:""}<ul class="lignes">${l.map(grandI).join("")}</ul>`:"";
+ const suite=av.slice(1),savoir=S.infos.filter(x=>!x.d),pass=date.filter(x=>x.d<auj()).reverse();
+ return`${entete("Équipe",nv?plur(nv,"information à lire","informations à lire"):"Les informations de l’équipe")}<div class="corps eqp">
+ ${pr?`<div class="carte rdv"><p class="t">Prochain rendez-vous : ${pr.type.toLowerCase()}</p><p class="g">${e(pr.titre)}</p><p>${jourI(pr.d).replace(/^./,c=>c.toUpperCase())}${pr.h?" à "+heureI(pr.h):""}${pr.lieu?"<br>"+e(pr.lieu):""}</p><button class="b" data-a="voiri" data-v="${pr.id}">${lu(pr)?"Voir les détails":"Lire l’information"}</button></div>`:""}
+ ${P?'<div class="act"><button class="b b2" data-a="formI">Donner une information</button></div>':""}
+ ${bloc(pr?"Ensuite":"À venir","",suite)}${bloc("À savoir","Ces informations restent valables.",savoir)}
+ ${S.infos.length?"":`<h2>Aucune information pour le moment</h2><p class="sous">Les tournages, les réunions et les consignes de l’équipe seront ici.</p>`}
+ ${pass.length?`<details${pass.some(x=>!lu(x))?" open":""}><summary>Voir les dates passées (${pass.length})</summary><ul class="lignes">${pass.map(grandI).join("")}</ul></details>`:""}</div>`}
 // Carte du membre : l'année en douze cases, et ce qu'il doit
 function carte(m){const n=doit(m),k=prochain(m),an=mois0().slice(0,4),r=k<=mois0();
  return`<div class="carte ${n?"du":""}"><p class="t">Ma cotisation ${an}</p><p class="g">${n?F(n)+" à payer":r?F(COT())+" avant le 5":"À jour"}</p><ol class="mois" aria-hidden="true">${MOIS.map((t,i)=>{const x=an+"-"+String(i+1).padStart(2,"0");return`<li class="${x<m.debut?"no":S.cotis.has(m.id+"_"+x)?"f":tard(x)?"e":x==mois0()?"m":""}">${t[0].toUpperCase()}</li>`}).join("")}</ol><p>${situation(m)}</p></div>`}
@@ -344,7 +362,7 @@ function voiri(id){const x=S.infos.find(i=>i.id==id),P=peutInfo(),pub=actif().fi
  ${P?`<h3>Lu par ${pub.length-non.length} sur ${pub.length}</h3>${non.length?`<p>Pas encore lu : ${e(non.map(m=>m.nom).join(", "))}.</p>`:""}${x.type=="Tournage"&&hors.length?`<p class="ko">Accès suspendu, pas autorisés au tournage : ${e(hors.map(m=>m.nom).join(", "))}.</p>`:""}`:""}
  <div class="act">${lu(x)||!S.moi?"":`<button class="b" data-a="lui" data-v="${id}">J’ai bien lu</button>`}${P?`<a class="b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Une nouvelle information est disponible dans le logiciel d’Éveil visuel. Merci de la lire : "+R.adresse)}">Prévenir le groupe WhatsApp</a><button class="b b2" data-a="formI" data-v="${id}">Modifier</button><button class="b b2" data-a="supI" data-v="${id}">Supprimer</button>`:""}</div>${P?"<p><small>Le message WhatsApp contient seulement le lien, pas l’information.</small></p>":""}`)}
 function formI(id){const x=S.infos.find(i=>i.id==id)||{type:TI[0],titre:"",d:plus(auj(),1),h:"",lieu:"",txt:""};
- ouvre(id?"Modifier l’information":"Donner une information",`<form id="finfo" data-id="${id||""}"><label>C’est pour quoi ?<select id="f-ty">${opts(TI,x.type)}</select></label><label>Titre<input id="f-t" required maxlength="120" value="${e(x.titre)}" placeholder="Ex. : tournage du film de février"></label><label>Quel jour ?<input id="f-d" type="date" value="${x.d}"></label><label>À quelle heure ?<input id="f-h" type="time" value="${x.h}"></label><label>Où ?<input id="f-l" maxlength="120" value="${e(x.lieu)}"></label><label>Ce qu’il faut savoir ou faire<textarea id="f-x" required maxlength="2000" rows="5">${e(x.txt)}</textarea></label>${err("f-err")}<div class="act"><button class="b">${id?"Enregistrer":"Publier pour tous les membres"}</button></div></form>`)}
+ ouvre(id?"Modifier l’information":"Donner une information",`<form id="finfo" data-id="${id||""}"><label>C’est pour quoi ?<select id="f-ty">${opts(TI,x.type)}</select></label><label>Titre<input id="f-t" required maxlength="120" value="${e(x.titre)}" placeholder="Ex. : tournage du film de février"></label><label>Quel jour ?<input id="f-d" type="date" value="${x.d}"></label><p class="aide">Pour une consigne toujours valable, choisissez « Information » et effacez le jour.</p><label>À quelle heure ?<input id="f-h" type="time" value="${x.h}"></label><label>Où ?<input id="f-l" maxlength="120" value="${e(x.lieu)}"></label><label>Ce qu’il faut savoir ou faire<textarea id="f-x" required maxlength="2000" rows="5">${e(x.txt)}</textarea></label>${err("f-err")}<div class="act"><button class="b">${id?"Enregistrer":"Publier pour tous les membres"}</button></div></form>`)}
 function accueil(){const a=affaires(),ev=S.dates.filter(x=>x.d>=auj()).slice(0,4),m=M(S.moi),c=concernes().length,b=S.bilans[S.bilans.length-1];
  return`${entete("Bonjour "+(m?e(pren(S.moi)):""),m?e(m.fonction):"")}<div class="corps">${m?carte(m):""}<div class="gros3">${GROS[S.role].map(([k,t,v])=>`<button data-a="${k}" data-v="${v||""}">${icoG(k,v)}<span>${t}</span></button>`).join("")}</div>${blocInfos()}
  <div class="deux"><section><h2>${a.length?"À faire":"Rien à faire pour le moment"}</h2>${a.length?`<ul class="lignes">${a.map(([k,v,t,s])=>`<li><button class="l fl" data-a="${k}" data-v="${e(v)}"><span><b>${e(t)}</b><small>${e(s)}</small></span></button></li>`).join("")}</ul>`:""}</section>
@@ -606,7 +624,6 @@ const A={
  async finSursis(id){await fb.updateDoc(ref("membres",id),{sursis:""});await maj();fiche(id);info("Délai retiré.")},
  async lui(id){await fb.setDoc(ref("lus",id+"_"+S.moi),{info:id,membre:S.moi,cree:fb.serverTimestamp()});ferme();await maj();info("Merci, c’est noté.")},
  async supI(id){await fb.deleteDoc(ref("infos",id));ferme();await maj();info("Information supprimée.")},
- toutesI:()=>ouvre("Toutes les informations",`<ul class="lignes">${S.infos.map(ligneI).join("")}</ul>`),
  async reverifie(){await entrer();if(S.bloque)info("Le paiement n’est pas encore noté par la trésorière.")},
  async piece(id){await fb.updateDoc(ref("caisse",id),{piece:true});await maj();mouv(id);info("C’est noté.")},
  sur(id){const m=S.mv.find(x=>x.id==id);const l=moisDe(id);if(l.length&&prochain(M(m.membre))!=moisPlus(l[l.length-1],1))return info("Annulez d’abord la cotisation la plus récente de ce membre.");
