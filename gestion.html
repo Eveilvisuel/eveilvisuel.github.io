@@ -154,6 +154,8 @@ input[type=file]{padding:9px}::file-selector-button{font:700 14.5px Montserrat,s
 
 .corps>h2,section>h2{padding:0 2px}.eqp>h2{margin-inline:2px}.sous{margin-inline:2px}.carte .lien{padding-inline:2px}.gros3{margin-top:16px}
 @media(max-width:359px){.cil .t{font-size:12px;white-space:nowrap}.cil .g{font-size:19px}.cil>div{inset-inline:22%}}
+#dt:focus{outline:0}
+
 /* ordinateur */
 @media(min-width:861px){
 body{font-size:16.5px}html{background:var(--fond)}.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;padding:0}
@@ -369,7 +371,7 @@ function affaires(){const l=[],P=S.role=="president";
   S.dem.filter(x=>x.etat=="attente").forEach(x=>l.push(["voird",x.id,"Répondre à "+pren(x.membre),"Demande le solde de la caisse. "+delai(x)]))}
  S.videos.filter(p=>p.n<6&&resp(p,p.n)==S.moi&&(p.n>0||jours(p.deb)<=30)).slice(0,6).forEach(p=>l.push(["prod",p.id,FAIRE[p.n],p.titre+", "+(alerte(p)||"sortie le "+court(p.pub)).replace(/^./,c=>c.toLowerCase())]));
  if(P)S.videos.filter(p=>alerte(p)&&resp(p,p.n)!=S.moi).forEach(p=>l.push(["prod",p.id,resp(p,p.n)?"Relancer "+pren(resp(p,p.n)):"Choisir un responsable",p.titre+". "+alerte(p)]));
- if(S.role=="tresor"){if(!S.mv.length)l.push(["depart","","Noter l’argent déjà en caisse","Comptez ce qu’il y a vraiment aujourd’hui"]);
+ if(S.role=="tresor"){if(!S.mv.some(m=>m.cat==CR[5]&&!m.annule))l.push(["depart","","Noter l’argent déjà en caisse","Comptez ce qu’il y a vraiment aujourd’hui"]);
   const b=moisBilan();if(b>=S.reg.debut&&!S.bilans.some(x=>x.id==b))l.push(["bilan",b,"Écrire le bilan "+de(mt(b)),"Une ou deux phrases, lues par tous les membres"])}
  const s=sansRecu();if(s.length&&(P||S.role=="tresor"))l.push(["sansp","","Retrouver "+plur(s.length,"reçu","reçus")+" de dépense",F(s.reduce((a,m)=>a+m.mt,0))+" dépensés sans reçu"]);
  if((P||S.role=="tresor")&&S.membres.length>1&&a26().some(m=>m.d26==null))l.push(["an26","","Noter qui doit encore "+AN,plur(a26().filter(m=>m.d26==null).length,"membre à vérifier","membres à vérifier")+" avant le 1er février"]);
@@ -489,7 +491,7 @@ async function releve(){if(!S?.conv||!S.moi||document.hidden||occupe||$("app").h
 setInterval(releve,15000);
 
 // ---------------------------------------------------------------- fenêtres
-const ouvre=(t,h)=>{ouverte=null;$("dc").innerHTML=`<div class="haut"><h2 id="dt">${e(t)}</h2><button class="x" data-a="ferme">Fermer</button></div>${h}`;if(!$("dlg").open)$("dlg").showModal();$("dlg").scrollTop=0};
+const ouvre=(t,h)=>{ouverte=null;$("dc").innerHTML=`<div class="haut"><h2 id="dt" tabindex="-1" autofocus>${e(t)}</h2><button class="x" data-a="ferme">Fermer</button></div>${h}`;if(!$("dlg").open)$("dlg").showModal();$("dlg").scrollTop=0};
 const ferme=()=>$("dlg").close();
 $("dlg").addEventListener("close",()=>{ouverte=null});
 const err=id=>`<p class="err" id="${id}" role="alert"></p>`;
@@ -520,7 +522,7 @@ const moyens=(a,id)=>`<h3>Comment ?</h3>${err("x-err")}<div class="choix">${MOYA
 function paie2(id){const m=M(id),n=Math.max(1,retards(m).length);ouvre(pren(id)+" paie",`${m.d26>0?`<p>Doit aussi ${F(m.d26)} pour ${AN}.</p><div class="act"><button class="b b2" data-a="paie26" data-v="${id}">Encaisser plutôt pour ${AN}</button></div>`:""}<label>Argent reçu le<input id="x-d" type="date" required max="${auj()}" value="${auj()}" data-m="${id}"></label><label>Pour quels mois ?<select id="x-n">${choixMois(id,auj(),n)}</select></label>${moyens("cot",id)}`)}
 function paie26(id){const m=M(id);ouvre(pren(id)+" paie pour "+AN,`<p>Il reste <b>${F(m.d26)}</b> à payer.</p><label>Argent reçu le<input id="x-d" type="date" required max="${auj()}" value="${auj()}"></label><label>Combien ?<input id="x-m" type="number" inputmode="numeric" min="1" max="${m.d26}" step="1" required value="${m.d26}"></label>${moyens("cot26",id)}`)}
 const jourRecu=()=>{const d=val("x-d");if(!d||d>auj())throw{simple:"Vérifiez la date."};return d};
-function formC(s,cat){s=+s;const o=s<0;ouvre(cat?"Argent déjà en caisse":o?"Noter une dépense":"Noter une entrée d’argent",`<form id="fcaisse" data-s="${s}">${cat==CR[5]?`<p>Comptez tout l’argent que l’association a vraiment aujourd’hui : espèces, Orange Money et Wave. Écrivez seulement ce total.</p><p class="aide">Les dépenses de ${AN} ne sont pas à noter. À partir de ${+AN+1}, on note tout.</p>`:""}<label>Combien ? (en francs CFA)<input id="c-mt" type="number" inputmode="numeric" min="1" step="1" max="100000000" required></label><label>${o?"Pour quoi ?":"D’où vient cet argent ?"}<input id="c-lib" required maxlength="150" value="${cat?"Argent déjà en caisse":""}" placeholder="${o?"Ex. : repas de l’équipe":"Ex. : don après la projection"}"></label><label>${o?"Payé":"Reçu"} comment ?<select id="c-moy">${opts(MOYA)}</select></label>${o?'<label class="coche"><input type="checkbox" id="c-j">J’ai le reçu ou la facture</label>':""}
+function formC(s,cat){s=+s;const o=s<0;ouvre(cat?"Argent déjà en caisse":o?"Noter une dépense":"Noter une entrée d’argent",`<form id="fcaisse" data-s="${s}">${cat==CR[5]?`<p>Comptez tout l’argent que l’association a vraiment aujourd’hui : espèces, Orange Money et Wave. Écrivez seulement ce total.</p>${comptes().length?`<p class="aide"><b>${F(solde())} sont déjà notés dans le logiciel.</b> Retirez cette somme de votre total.</p>`:""}<p class="aide">Les dépenses de ${AN} ne sont pas à noter. À partir de ${+AN+1}, on note tout.</p>`:""}<label>Combien ? (en francs CFA)<input id="c-mt" type="number" inputmode="numeric" min="1" step="1" max="100000000" required></label><label>${o?"Pour quoi ?":"D’où vient cet argent ?"}<input id="c-lib" required maxlength="150" value="${cat?"Argent déjà en caisse":""}" placeholder="${o?"Ex. : repas de l’équipe":"Ex. : don après la projection"}"></label><label>${o?"Payé":"Reçu"} comment ?<select id="c-moy">${opts(MOYA)}</select></label>${o?'<label class="coche"><input type="checkbox" id="c-j">J’ai le reçu ou la facture</label>':""}
  <details><summary>Ajouter un détail</summary><label>Date<input id="c-d" type="date" required min="${S.reg.debut}-01" max="${auj()}" value="${auj()}"></label><label>Type<select id="c-cat">${opts(o?CD:CR,cat||(o?CD[5]:CR[6]))}</select></label>${o?`<label>Pour quelle vidéo ?<select id="c-p">${opts([["","Aucune"],...S.videos.filter(p=>p.n).map(p=>[p.id,p.titre])])}</select></label>`:""}</details>${err("c-err")}<div class="act"><button class="b">Enregistrer</button></div></form>`)}
 // Numéro suivant : la trésorerie est seule à écrire dans la caisse.
 const numeroM=(s,d)=>{const p=(s>0?"R":"D")+"-"+d.slice(0,4)+"-";return p+String(Math.max(0,...S.mv.filter(x=>x.no.startsWith(p)).map(x=>+x.no.slice(7)))+1).padStart(3,"0")};
