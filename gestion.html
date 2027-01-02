@@ -156,6 +156,22 @@ input[type=file]{padding:9px}::file-selector-button{font:700 14.5px Montserrat,s
 @media(max-width:359px){.cil .t{font-size:12px;white-space:nowrap}.cil .g{font-size:19px}.cil>div{inset-inline:22%}}
 #dt:focus{outline:0}
 
+/* ---- mouvement : on n'anime que transform et opacity, pour rester à 60 images par seconde ---- */
+button,a.b,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.b,.gros3 button,.choix button,.vite button,.tuiles button,.x,.msg,.cpt,.ong button,nav svg,.lien,.l{transition:transform .42s cubic-bezier(.22,1.6,.36,1),background-color .25s,filter .25s}
+.b.appui,.gros3 .appui,.choix .appui,.vite .appui,.tuiles .appui,.x.appui,.msg.appui,.cpt.appui,.ong .appui,.lien.appui{transform:scale(.94);filter:brightness(.94);transition-duration:.07s}
+.b.appui{transform:scale(.965)}nav .appui svg{transform:scale(.84);transition-duration:.07s}button.l.appui{background:var(--pale);transform:scale(.985);transition-duration:.07s}
+.gros3 svg{transition:transform .5s cubic-bezier(.22,1.9,.36,1)}.gros3 .appui svg{transform:translateY(-3px) scale(1.12);transition-duration:.12s}
+.gros3 button:active,.b:active,.choix button:active{transform:scale(.965)}.fl::after{transition:right .3s cubic-bezier(.22,1.6,.36,1)}
+nav,.ong{isolation:isolate}nav [aria-current] svg,nav [aria-current]{background:none}.ong [aria-selected=true]{position:relative;background:none;box-shadow:none}
+nav [aria-current]::before{content:"";position:absolute;z-index:-1;top:3px;left:calc(50% - 27px);width:54px;height:30px;border-radius:15px;background:var(--ciel)}nav.six [aria-current]::before{width:48px;left:calc(50% - 24px)}
+.ong [aria-selected=true]::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:14px;background:#fff;box-shadow:0 2px 8px -2px #0c1f2b38}
+.entre .corps{animation:none}.entre .corps>*{animation:arrive .44s cubic-bezier(.2,.85,.25,1) backwards}.entre .corps>:nth-child(2){animation-delay:.04s}.entre .corps>:nth-child(3){animation-delay:.08s}.entre .corps>:nth-child(n+4){animation-delay:.12s}@keyframes arrive{from{transform:translateY(20px);opacity:0}}
+.entre h1{animation:arrive .4s cubic-bezier(.2,.85,.25,1) backwards}
+#info{animation:bulle .45s cubic-bezier(.22,1.4,.36,1)}@keyframes bulle{from{transform:translate(-50%,24px) scale(.92);opacity:0}}
+.tuiles .s,.vite [aria-pressed=true]{animation:pose .32s cubic-bezier(.22,1.7,.36,1)}@keyframes pose{from{transform:scale(.93)}}
+dialog{transition-duration:.38s;transition-timing-function:cubic-bezier(.22,1,.3,1);-webkit-overflow-scrolling:touch}@media(max-width:860px){html:has(dialog[open]){overflow:hidden}.d .haut{touch-action:none}}
+
 /* ordinateur */
 @media(min-width:861px){
 body{font-size:16.5px}html{background:var(--fond)}.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;padding:0}
@@ -173,6 +189,7 @@ dialog{margin:auto;width:min(560px,100vw - 48px);border-radius:28px;transform:tr
 .bande::before,.page .bande::before{width:400px;height:400px;right:20px;top:-10px;box-shadow:0 0 0 64px #66bbfa}
 .carte:has(.cil){display:grid;grid-template-columns:360px minmax(0,1fr);gap:44px;align-items:center;padding:30px 36px}.cil{width:100%}.cil .g{font-size:25px}.cil+.suite,.du .cil+.suite{margin:0;padding:0;border:0}.suite>p{font-size:17px}
 .rdv .b{width:auto;min-width:240px}.gros3{margin-top:20px}.gros3 button{min-height:136px;padding:22px}.gros3 svg{width:40px;height:40px}.coffre .somme{font-size:60px}.cote{max-width:520px}.porte .ciel::before{width:460px;height:460px;box-shadow:0 0 0 90px #66bbfa}}
+@media(min-width:861px){nav [aria-current]::before,nav.six [aria-current]::before{inset:0;width:auto;height:auto;border-radius:14px}nav .appui svg{transform:scale(.9)}}
 @media(prefers-reduced-motion:reduce){*,::backdrop{animation:none!important;transition:none!important}}
 @media print{body>*:not(dialog),.haut,.act,#info{display:none!important}dialog{position:static;width:100%;max-height:none;transform:none}dialog::backdrop{display:none}}
 </style></head><body>
@@ -343,19 +360,19 @@ async function entrer(){await charger();
  if(S.vide){if(S.role=="president")return installation();throw{simple:"Le président doit d’abord ouvrir le logiciel."}}
  if(!S.c?.regle)return regle();
  if(S.bloque)return suspendu();
- $("porte").hidden=true;$("app").hidden=false;V.fm??=mois0();rendre()}
+ $("porte").hidden=true;$("app").hidden=false;V.fm??=mois0();rendre();$("vue").classList.add("entre")}
 async function sortir(note){await fb.Au.signOut(fb.auth);if($("dlg").open)ferme();vue="accueil";history.replaceState(null,"",location.pathname);Object.assign(V,{ong:"cotis",q:"",fm:null,fs:"-1",fe:"cours"});for(const k in brouillons)delete brouillons[k];oublieCR();for(const i of["vue","nav","dc","info"])$(i).textContent="";connexion(note)}
 
 // ---------------------------------------------------------------- écrans
 const VUES=()=>[["accueil","Accueil"],["equipe","Actualité"],["payer","Payer"],["membres","Membres"],...(TRIO()?[["caisse","Caisse"]]:[]),["productions","Vidéos"],["messages","Messages"]];
 const pastille=n=>n?`<span class="nb" aria-label="${plur(n,"nouveau","nouveaux")}">${n}</span>`:"";
 function rendre(){
- if(!VUES().some(v=>v[0]==vue))vue="accueil";
+ if(!VUES().some(v=>v[0]==vue))vue="accueil";const avant=places();
  $("nav").className=TRIO()?"six":"";$("nav").innerHTML=VUES().map(([k,t])=>`<button data-a="va" data-v="${k}"${k==vue?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>${t}${pastille(k=="messages"?nonLus().length:k=="equipe"?aLire().length:k=="payer"?aConf().length:0)}</button>`).join("");
  document.querySelector("main .regle i")?.remove();if(PRES())document.querySelector("main .regle").insertAdjacentHTML("afterbegin","<i><b>Espace de présentation.</b> Les noms et les sommes sont inventés.<br><br></i>");
  $("msg").innerHTML=ico("messages")+pastille(nonLus().length);$("msg").toggleAttribute("aria-current",vue=="messages");
  $("moi").innerHTML=S.moi?av(S.moi)+`<span>${e(pren(S.moi))}</span>`:"Mon compte";
- $("vue").className=vue=="accueil"?"":"page";$("vue").innerHTML={accueil,equipe,payer:pagePayer,membres,caisse,productions,messages}[vue]();if($("liste"))liste();
+ $("vue").className=vue=="accueil"?"":"page";$("vue").innerHTML={accueil,equipe,payer:pagePayer,membres,caisse,productions,messages}[vue]();if($("liste"))liste();glisse(avant);prepare();
 }
 function affaires(){const l=[],P=S.role=="president";
  nonLus().forEach(c=>l.push(["conv",autre(c),"Lire le message de "+pren(autre(c)),extrait(c.txt)]));
@@ -559,6 +576,33 @@ function rep(v){const[id,k]=v.split("~"),x=S.dem.find(d=>d.id==id),m=k=="montant
 function bilan(k){const b=S.bilans.find(x=>x.id==k);ouvre("Bilan "+de(mt(k)),`<p>Tous les membres le liront. Dites qui a payé et à quoi l’argent a servi, sans écrire le solde.</p><form id="fbilan" data-k="${k}"><label>Votre bilan<textarea id="b-t" required maxlength="600" rows="5">${e(b?b.txt:"Cotisations payées en "+mt(k)+" : "+actif().filter(m=>S.cotis.has(m.id+"_"+k)).length+" sur "+actif().filter(m=>m.debut<=k).length+". ")}</textarea></label>${err("b-err")}<div class="act"><button class="b">Montrer à tous les membres</button></div></form>`)}
 const numeros=()=>ouvre("Numéros de téléphone",`<p>Remplissez ce que vous avez. Vous pourrez compléter plus tard.</p><form id="fnum">${sansTel().map(m=>`<label>${e(m.nom)}<input type="tel" id="t-${m.id}" data-m="${m.id}"></label>`).join("")}${err("t-err")}<div class="act"><button class="b">Enregistrer les numéros</button></div></form>`);
 const importe=()=>ouvre("Charger un fichier",`<p>Choisissez « Membres.json » ou « Programme 2027.json » dans le dossier Logiciel de gestion.</p><form id="fimp"><label>Fichier<input id="p-f" type="file" accept=".json,application/json" required></label>${err("p-err")}<div class="act"><button class="b">Charger</button></div></form>`);
+
+// ---------------------------------------------------------------- toucher : réaction immédiate, curseur qui glisse, feuille qu'on tire vers le bas
+const calme=matchMedia("(prefers-reduced-motion:reduce)"),RESSORT="cubic-bezier(.22,1.28,.36,1)";
+// Petite vibration : Android. Sur iPhone, seul l'interrupteur du système en produit une (selon la version d'iOS).
+const IPH=/iPhone/.test(navigator.userAgent);
+function vibre(){if(calme.matches)return;try{if(navigator.vibrate)return navigator.vibrate(8);
+ if(IPH){const l=document.createElement("label");l.hidden=true;l.innerHTML='<input type="checkbox" switch tabindex="-1">';document.head.append(l);l.click();l.remove()}}catch{}}
+let appui=null;
+const relache=()=>{const a=appui;if(!a)return;appui=null;setTimeout(()=>a.b.classList.remove("appui"),Math.max(0,110-(performance.now()-a.t)))};   // visible même si on touche très vite
+document.addEventListener("pointerdown",x=>{const b=x.target.closest("button,a.b,summary");relache();if(!b||x.button>0)return;b.classList.add("appui");appui={b,t:performance.now()}},{passive:true});
+for(const t of["pointerup","pointercancel","dragstart"])document.addEventListener(t,relache,{passive:true});
+document.addEventListener("click",x=>{if(x.isTrusted&&x.target.closest("button,a.b"))vibre()},{passive:true});
+// Menu et onglets : le curseur part de l'ancienne place et glisse jusqu'à la nouvelle
+const CURS=["#nav [aria-current]",".ong [aria-selected=true]"],places=()=>CURS.map(s=>document.querySelector(s)?.getBoundingClientRect());
+function glisse(av){if(calme.matches)return;places().forEach((n,i)=>{const a=av[i];if(!a||!n||!n.width||Math.abs(a.x-n.x)+Math.abs(a.y-n.y)<2||i&&glisse.v!=vue)return;
+ document.querySelector(CURS[i]).animate([{transform:`translate(${a.x-n.x}px,${a.y-n.y}px)`},{transform:"none"}],{duration:380,easing:"cubic-bezier(.3,1.18,.4,1)",pseudoElement:"::before"})});glisse.v=vue}
+// La première ouverture d'une page oblige le téléphone à préparer les lettres : on le fait à l'avance, sans rien montrer
+function prepare(){if(prepare.fait)return;prepare.fait=true;const P={accueil,equipe,payer:pagePayer,membres,caisse,productions,messages},l=VUES().map(v=>v[0]).filter(v=>v!=vue);
+ const un=()=>{if(!S?.reg||$("app").hidden){prepare.fait=false;return}if(occupe||appui||$("dlg").open)return setTimeout(un,400);const v=l.shift();if(!v)return;
+  const z=document.createElement("div");z.className="page";z.setAttribute("aria-hidden","true");z.style.cssText="position:absolute;inset:0 0 auto;height:0;overflow:hidden;visibility:hidden";
+  try{z.innerHTML=P[v]();$("vue").after(z);z.offsetHeight}catch{}finally{z.remove()}setTimeout(un,160)};setTimeout(un,700)}
+// Feuille : on la tire par le haut pour la fermer
+{let g=null;const d=$("dlg");
+ d.addEventListener("touchstart",x=>{const t=x.touches[0];if(x.touches.length>1||innerWidth>860||occupe||d.scrollTop>0||x.target.closest("button,input,select,textarea,a")||t.clientY-d.getBoundingClientRect().top>72)return;g={y:t.clientY,t:performance.now(),d:0}},{passive:true});
+ d.addEventListener("touchmove",x=>{if(!g)return;g.d=Math.max(0,x.touches[0].clientY-g.y);x.preventDefault();d.style.transition="none";d.style.transform=`translateY(${g.d}px)`},{passive:false});
+ const fin=()=>{if(!g)return;const k=g;g=null;d.offsetHeight;d.style.transition="";d.style.transform="";if(k.d>120||k.d>40&&k.d/(performance.now()-k.t)>.55){vibre();ferme()}};
+ d.addEventListener("touchend",fin);d.addEventListener("touchcancel",fin)}
 
 // ---------------------------------------------------------------- paiements envoyés par les membres, et arrangements
 // g_paie : le paiement déclaré ; g_preuves : sa capture ; g_attente/{membre} : un seul paiement à confirmer à la fois.
