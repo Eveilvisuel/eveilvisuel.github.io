@@ -1,4 +1,4 @@
-const C="gestion-d46cf734";
+const C="gestion-a1a195cf";
 addEventListener("install",e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["gestion","assets/fonts/montserrat.woff2"])))});
 addEventListener("activate",e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith("gestion-")&&k!=C).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!="GET")return;
